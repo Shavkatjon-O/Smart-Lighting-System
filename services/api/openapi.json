@@ -1,0 +1,3126 @@
+{
+  "components": {
+    "schemas": {
+      "ActionEnvelope": {
+        "properties": {
+          "action": {
+            "discriminator": {
+              "mapping": {
+                "brightness": "#/components/schemas/BrightnessAction",
+                "color": "#/components/schemas/ColorAction",
+                "effect": "#/components/schemas/EffectAction",
+                "flash": "#/components/schemas/FlashAction",
+                "look": "#/components/schemas/LookAction",
+                "music": "#/components/schemas/MusicAction",
+                "power": "#/components/schemas/PowerAction",
+                "scene": "#/components/schemas/SceneAction",
+                "segments": "#/components/schemas/SegmentsAction",
+                "white": "#/components/schemas/WhiteAction"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PowerAction"
+              },
+              {
+                "$ref": "#/components/schemas/BrightnessAction"
+              },
+              {
+                "$ref": "#/components/schemas/ColorAction"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteAction"
+              },
+              {
+                "$ref": "#/components/schemas/SegmentsAction"
+              },
+              {
+                "$ref": "#/components/schemas/EffectAction"
+              },
+              {
+                "$ref": "#/components/schemas/SceneAction"
+              },
+              {
+                "$ref": "#/components/schemas/MusicAction"
+              },
+              {
+                "$ref": "#/components/schemas/FlashAction"
+              },
+              {
+                "$ref": "#/components/schemas/LookAction"
+              }
+            ],
+            "title": "Action"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ActionEnvelope",
+        "type": "object"
+      },
+      "AddByAddress": {
+        "properties": {
+          "address": {
+            "maxLength": 64,
+            "minLength": 7,
+            "title": "Address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "AddByAddress",
+        "type": "object"
+      },
+      "ApplyLook": {
+        "properties": {
+          "light_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Light Ids",
+            "type": "array"
+          }
+        },
+        "title": "ApplyLook",
+        "type": "object"
+      },
+      "AutomationBody": {
+        "properties": {
+          "action": {
+            "discriminator": {
+              "mapping": {
+                "brightness": "#/components/schemas/BrightnessAction",
+                "color": "#/components/schemas/ColorAction",
+                "effect": "#/components/schemas/EffectAction",
+                "flash": "#/components/schemas/FlashAction",
+                "look": "#/components/schemas/LookAction",
+                "music": "#/components/schemas/MusicAction",
+                "power": "#/components/schemas/PowerAction",
+                "scene": "#/components/schemas/SceneAction",
+                "segments": "#/components/schemas/SegmentsAction",
+                "white": "#/components/schemas/WhiteAction"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PowerAction"
+              },
+              {
+                "$ref": "#/components/schemas/BrightnessAction"
+              },
+              {
+                "$ref": "#/components/schemas/ColorAction"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteAction"
+              },
+              {
+                "$ref": "#/components/schemas/SegmentsAction"
+              },
+              {
+                "$ref": "#/components/schemas/EffectAction"
+              },
+              {
+                "$ref": "#/components/schemas/SceneAction"
+              },
+              {
+                "$ref": "#/components/schemas/MusicAction"
+              },
+              {
+                "$ref": "#/components/schemas/FlashAction"
+              },
+              {
+                "$ref": "#/components/schemas/LookAction"
+              }
+            ],
+            "title": "Action"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "light_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Light Ids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "restore_after": {
+            "anyOf": [
+              {
+                "maximum": 86400.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore After"
+          },
+          "variants": {
+            "additionalProperties": {
+              "discriminator": {
+                "mapping": {
+                  "brightness": "#/components/schemas/BrightnessAction",
+                  "color": "#/components/schemas/ColorAction",
+                  "effect": "#/components/schemas/EffectAction",
+                  "flash": "#/components/schemas/FlashAction",
+                  "look": "#/components/schemas/LookAction",
+                  "music": "#/components/schemas/MusicAction",
+                  "power": "#/components/schemas/PowerAction",
+                  "scene": "#/components/schemas/SceneAction",
+                  "segments": "#/components/schemas/SegmentsAction",
+                  "white": "#/components/schemas/WhiteAction"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PowerAction"
+                },
+                {
+                  "$ref": "#/components/schemas/BrightnessAction"
+                },
+                {
+                  "$ref": "#/components/schemas/ColorAction"
+                },
+                {
+                  "$ref": "#/components/schemas/WhiteAction"
+                },
+                {
+                  "$ref": "#/components/schemas/SegmentsAction"
+                },
+                {
+                  "$ref": "#/components/schemas/EffectAction"
+                },
+                {
+                  "$ref": "#/components/schemas/SceneAction"
+                },
+                {
+                  "$ref": "#/components/schemas/MusicAction"
+                },
+                {
+                  "$ref": "#/components/schemas/FlashAction"
+                },
+                {
+                  "$ref": "#/components/schemas/LookAction"
+                }
+              ]
+            },
+            "title": "Variants",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "action"
+        ],
+        "title": "AutomationBody",
+        "type": "object"
+      },
+      "AutomationPatch": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "brightness": "#/components/schemas/BrightnessAction",
+                    "color": "#/components/schemas/ColorAction",
+                    "effect": "#/components/schemas/EffectAction",
+                    "flash": "#/components/schemas/FlashAction",
+                    "look": "#/components/schemas/LookAction",
+                    "music": "#/components/schemas/MusicAction",
+                    "power": "#/components/schemas/PowerAction",
+                    "scene": "#/components/schemas/SceneAction",
+                    "segments": "#/components/schemas/SegmentsAction",
+                    "white": "#/components/schemas/WhiteAction"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PowerAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BrightnessAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ColorAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WhiteAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SegmentsAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EffectAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SceneAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MusicAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FlashAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LookAction"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "light_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Ids"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "restore_after": {
+            "anyOf": [
+              {
+                "maximum": 86400.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore After"
+          },
+          "variants": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "discriminator": {
+                    "mapping": {
+                      "brightness": "#/components/schemas/BrightnessAction",
+                      "color": "#/components/schemas/ColorAction",
+                      "effect": "#/components/schemas/EffectAction",
+                      "flash": "#/components/schemas/FlashAction",
+                      "look": "#/components/schemas/LookAction",
+                      "music": "#/components/schemas/MusicAction",
+                      "power": "#/components/schemas/PowerAction",
+                      "scene": "#/components/schemas/SceneAction",
+                      "segments": "#/components/schemas/SegmentsAction",
+                      "white": "#/components/schemas/WhiteAction"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PowerAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrightnessAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ColorAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhiteAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SegmentsAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EffectAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SceneAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MusicAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FlashAction"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LookAction"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variants"
+          }
+        },
+        "title": "AutomationPatch",
+        "type": "object"
+      },
+      "AutomationView": {
+        "properties": {
+          "action": {
+            "additionalProperties": true,
+            "title": "Action",
+            "type": "object"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "hook_url": {
+            "title": "Hook Url",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_triggered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Triggered At"
+          },
+          "light_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Light Ids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "restore_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore After"
+          },
+          "trigger_count": {
+            "title": "Trigger Count",
+            "type": "integer"
+          },
+          "variants": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Variants",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "enabled",
+          "light_ids",
+          "action",
+          "variants",
+          "restore_after",
+          "trigger_count",
+          "last_triggered_at",
+          "hook_url"
+        ],
+        "title": "AutomationView",
+        "type": "object"
+      },
+      "BrightnessAction": {
+        "properties": {
+          "kind": {
+            "const": "brightness",
+            "default": "brightness",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "BrightnessAction",
+        "type": "object"
+      },
+      "Capture": {
+        "properties": {
+          "light_id": {
+            "title": "Light Id",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "light_id"
+        ],
+        "title": "Capture",
+        "type": "object"
+      },
+      "ColorAction": {
+        "properties": {
+          "brightness": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightness"
+          },
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "kind": {
+            "const": "color",
+            "default": "color",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "title": "ColorAction",
+        "type": "object"
+      },
+      "EffectAction": {
+        "properties": {
+          "brightness": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightness"
+          },
+          "effect": {
+            "title": "Effect",
+            "type": "string"
+          },
+          "kind": {
+            "const": "effect",
+            "default": "effect",
+            "title": "Kind",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          }
+        },
+        "required": [
+          "effect"
+        ],
+        "title": "EffectAction",
+        "type": "object"
+      },
+      "FlashAction": {
+        "properties": {
+          "color": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "kind": {
+            "const": "flash",
+            "default": "flash",
+            "title": "Kind",
+            "type": "string"
+          },
+          "period": {
+            "default": 0.6,
+            "maximum": 5.0,
+            "minimum": 0.2,
+            "title": "Period",
+            "type": "number"
+          },
+          "times": {
+            "default": 3,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Times",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "title": "FlashAction",
+        "type": "object"
+      },
+      "GroupAction": {
+        "properties": {
+          "action": {
+            "discriminator": {
+              "mapping": {
+                "brightness": "#/components/schemas/BrightnessAction",
+                "color": "#/components/schemas/ColorAction",
+                "effect": "#/components/schemas/EffectAction",
+                "flash": "#/components/schemas/FlashAction",
+                "look": "#/components/schemas/LookAction",
+                "music": "#/components/schemas/MusicAction",
+                "power": "#/components/schemas/PowerAction",
+                "scene": "#/components/schemas/SceneAction",
+                "segments": "#/components/schemas/SegmentsAction",
+                "white": "#/components/schemas/WhiteAction"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PowerAction"
+              },
+              {
+                "$ref": "#/components/schemas/BrightnessAction"
+              },
+              {
+                "$ref": "#/components/schemas/ColorAction"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteAction"
+              },
+              {
+                "$ref": "#/components/schemas/SegmentsAction"
+              },
+              {
+                "$ref": "#/components/schemas/EffectAction"
+              },
+              {
+                "$ref": "#/components/schemas/SceneAction"
+              },
+              {
+                "$ref": "#/components/schemas/MusicAction"
+              },
+              {
+                "$ref": "#/components/schemas/FlashAction"
+              },
+              {
+                "$ref": "#/components/schemas/LookAction"
+              }
+            ],
+            "title": "Action"
+          },
+          "light_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Light Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "GroupAction",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HookAccepted": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "automation": {
+            "title": "Automation",
+            "type": "string"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "required": [
+          "accepted",
+          "automation",
+          "variant"
+        ],
+        "title": "HookAccepted",
+        "type": "object"
+      },
+      "HookBody": {
+        "properties": {
+          "variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "title": "HookBody",
+        "type": "object"
+      },
+      "LightUpdate": {
+        "properties": {
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "segments": {
+            "anyOf": [
+              {
+                "maximum": 15.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segments"
+          }
+        },
+        "title": "LightUpdate",
+        "type": "object"
+      },
+      "LightView": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "capabilities": {
+            "additionalProperties": true,
+            "title": "Capabilities",
+            "type": "object"
+          },
+          "device_id": {
+            "title": "Device Id",
+            "type": "string"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_name": {
+            "title": "Model Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "online": {
+            "title": "Online",
+            "type": "boolean"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "segments": {
+            "title": "Segments",
+            "type": "integer"
+          },
+          "state": {
+            "additionalProperties": true,
+            "title": "State",
+            "type": "object"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Versions",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "device_id",
+          "model",
+          "model_name",
+          "name",
+          "room",
+          "address",
+          "segments",
+          "position",
+          "hidden",
+          "online",
+          "running",
+          "capabilities",
+          "versions",
+          "state",
+          "last_seen_at"
+        ],
+        "title": "LightView",
+        "type": "object"
+      },
+      "Login": {
+        "properties": {
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "Login",
+        "type": "object"
+      },
+      "LookAction": {
+        "properties": {
+          "kind": {
+            "const": "look",
+            "default": "look",
+            "title": "Kind",
+            "type": "string"
+          },
+          "look_id": {
+            "title": "Look Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "look_id"
+        ],
+        "title": "LookAction",
+        "type": "object"
+      },
+      "LookBody": {
+        "properties": {
+          "action": {
+            "discriminator": {
+              "mapping": {
+                "brightness": "#/components/schemas/BrightnessAction",
+                "color": "#/components/schemas/ColorAction",
+                "effect": "#/components/schemas/EffectAction",
+                "flash": "#/components/schemas/FlashAction",
+                "look": "#/components/schemas/LookAction",
+                "music": "#/components/schemas/MusicAction",
+                "power": "#/components/schemas/PowerAction",
+                "scene": "#/components/schemas/SceneAction",
+                "segments": "#/components/schemas/SegmentsAction",
+                "white": "#/components/schemas/WhiteAction"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PowerAction"
+              },
+              {
+                "$ref": "#/components/schemas/BrightnessAction"
+              },
+              {
+                "$ref": "#/components/schemas/ColorAction"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteAction"
+              },
+              {
+                "$ref": "#/components/schemas/SegmentsAction"
+              },
+              {
+                "$ref": "#/components/schemas/EffectAction"
+              },
+              {
+                "$ref": "#/components/schemas/SceneAction"
+              },
+              {
+                "$ref": "#/components/schemas/MusicAction"
+              },
+              {
+                "$ref": "#/components/schemas/FlashAction"
+              },
+              {
+                "$ref": "#/components/schemas/LookAction"
+              }
+            ],
+            "title": "Action"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "action"
+        ],
+        "title": "LookBody",
+        "type": "object"
+      },
+      "LookPatch": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "brightness": "#/components/schemas/BrightnessAction",
+                    "color": "#/components/schemas/ColorAction",
+                    "effect": "#/components/schemas/EffectAction",
+                    "flash": "#/components/schemas/FlashAction",
+                    "look": "#/components/schemas/LookAction",
+                    "music": "#/components/schemas/MusicAction",
+                    "power": "#/components/schemas/PowerAction",
+                    "scene": "#/components/schemas/SceneAction",
+                    "segments": "#/components/schemas/SegmentsAction",
+                    "white": "#/components/schemas/WhiteAction"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PowerAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BrightnessAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ColorAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WhiteAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SegmentsAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EffectAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SceneAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MusicAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FlashAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LookAction"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "title": "LookPatch",
+        "type": "object"
+      },
+      "LookView": {
+        "properties": {
+          "action": {
+            "additionalProperties": true,
+            "title": "Action",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "action",
+          "position",
+          "created_at"
+        ],
+        "title": "LookView",
+        "type": "object"
+      },
+      "MusicAction": {
+        "properties": {
+          "kind": {
+            "const": "music",
+            "default": "music",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mode": {
+            "default": 5,
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "Mode",
+            "type": "integer"
+          },
+          "sensitivity": {
+            "default": 80,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Sensitivity",
+            "type": "integer"
+          }
+        },
+        "title": "MusicAction",
+        "type": "object"
+      },
+      "PowerAction": {
+        "properties": {
+          "kind": {
+            "const": "power",
+            "default": "power",
+            "title": "Kind",
+            "type": "string"
+          },
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "title": "PowerAction",
+        "type": "object"
+      },
+      "ScanResult": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "lights": {
+            "items": {
+              "$ref": "#/components/schemas/LightView"
+            },
+            "title": "Lights",
+            "type": "array"
+          }
+        },
+        "required": [
+          "found",
+          "added",
+          "lights"
+        ],
+        "title": "ScanResult",
+        "type": "object"
+      },
+      "SceneAction": {
+        "properties": {
+          "brightness": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightness"
+          },
+          "code": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Code",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "scene",
+            "default": "scene",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "parameter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parameter"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SceneAction",
+        "type": "object"
+      },
+      "ScheduleBody": {
+        "properties": {
+          "action": {
+            "discriminator": {
+              "mapping": {
+                "brightness": "#/components/schemas/BrightnessAction",
+                "color": "#/components/schemas/ColorAction",
+                "effect": "#/components/schemas/EffectAction",
+                "flash": "#/components/schemas/FlashAction",
+                "look": "#/components/schemas/LookAction",
+                "music": "#/components/schemas/MusicAction",
+                "power": "#/components/schemas/PowerAction",
+                "scene": "#/components/schemas/SceneAction",
+                "segments": "#/components/schemas/SegmentsAction",
+                "white": "#/components/schemas/WhiteAction"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PowerAction"
+              },
+              {
+                "$ref": "#/components/schemas/BrightnessAction"
+              },
+              {
+                "$ref": "#/components/schemas/ColorAction"
+              },
+              {
+                "$ref": "#/components/schemas/WhiteAction"
+              },
+              {
+                "$ref": "#/components/schemas/SegmentsAction"
+              },
+              {
+                "$ref": "#/components/schemas/EffectAction"
+              },
+              {
+                "$ref": "#/components/schemas/SceneAction"
+              },
+              {
+                "$ref": "#/components/schemas/MusicAction"
+              },
+              {
+                "$ref": "#/components/schemas/FlashAction"
+              },
+              {
+                "$ref": "#/components/schemas/LookAction"
+              }
+            ],
+            "title": "Action"
+          },
+          "days": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "light_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Light Ids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "time": {
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "time",
+          "action"
+        ],
+        "title": "ScheduleBody",
+        "type": "object"
+      },
+      "SchedulePatch": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "brightness": "#/components/schemas/BrightnessAction",
+                    "color": "#/components/schemas/ColorAction",
+                    "effect": "#/components/schemas/EffectAction",
+                    "flash": "#/components/schemas/FlashAction",
+                    "look": "#/components/schemas/LookAction",
+                    "music": "#/components/schemas/MusicAction",
+                    "power": "#/components/schemas/PowerAction",
+                    "scene": "#/components/schemas/SceneAction",
+                    "segments": "#/components/schemas/SegmentsAction",
+                    "white": "#/components/schemas/WhiteAction"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PowerAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BrightnessAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ColorAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WhiteAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SegmentsAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EffectAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SceneAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MusicAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FlashAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LookAction"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "light_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Ids"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "title": "SchedulePatch",
+        "type": "object"
+      },
+      "ScheduleView": {
+        "properties": {
+          "action": {
+            "additionalProperties": true,
+            "title": "Action",
+            "type": "object"
+          },
+          "days": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_fired_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Fired At"
+          },
+          "light_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Light Ids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Run At"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "enabled",
+          "time",
+          "days",
+          "light_ids",
+          "action",
+          "last_fired_at",
+          "next_run_at"
+        ],
+        "title": "ScheduleView",
+        "type": "object"
+      },
+      "SegmentsAction": {
+        "properties": {
+          "brightness": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightness"
+          },
+          "colors": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Colors",
+            "type": "array"
+          },
+          "kind": {
+            "const": "segments",
+            "default": "segments",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "colors"
+        ],
+        "title": "SegmentsAction",
+        "type": "object"
+      },
+      "Session": {
+        "properties": {
+          "signed_in": {
+            "title": "Signed In",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signed_in"
+        ],
+        "title": "Session",
+        "type": "object"
+      },
+      "Token": {
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "Token",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WhiteAction": {
+        "properties": {
+          "brightness": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightness"
+          },
+          "kelvin": {
+            "maximum": 10000.0,
+            "minimum": 1000.0,
+            "title": "Kelvin",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "white",
+            "default": "white",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kelvin"
+        ],
+        "title": "WhiteAction",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Smart Lighting System",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/actions": {
+      "post": {
+        "operationId": "act_on_group_api_actions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response Act On Group Api Actions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Act On Group",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/session": {
+      "get": {
+        "operationId": "session_api_auth_session_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Session",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/token": {
+      "post": {
+        "operationId": "token_api_auth_token_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/automations": {
+      "get": {
+        "operationId": "list_automations_api_automations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationView"
+                  },
+                  "title": "Response List Automations Api Automations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Automations",
+        "tags": [
+          "automations"
+        ]
+      },
+      "post": {
+        "operationId": "create_api_automations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/api/automations/{automation_id}": {
+      "delete": {
+        "operationId": "delete_api_automations__automation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "title": "Automation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete",
+        "tags": [
+          "automations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_api_automations__automation_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "title": "Automation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/api/automations/{automation_id}/rotate": {
+      "post": {
+        "operationId": "rotate_api_automations__automation_id__rotate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "title": "Automation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rotate",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/api/automations/{automation_id}/test": {
+      "post": {
+        "operationId": "test_api_automations__automation_id__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "automation_id",
+            "required": true,
+            "schema": {
+              "title": "Automation Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "variant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HookAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Test",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/api/effects": {
+      "get": {
+        "operationId": "list_effects_api_effects_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Effects Api Effects Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Effects",
+        "tags": [
+          "effects"
+        ]
+      }
+    },
+    "/api/effects/music": {
+      "get": {
+        "operationId": "list_music_modes_api_effects_music_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Music Modes Api Effects Music Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Music Modes",
+        "tags": [
+          "effects"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Api Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/hooks/{token}": {
+      "post": {
+        "operationId": "hook_api_hooks__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "variant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variant"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/HookBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HookAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hook",
+        "tags": [
+          "hooks"
+        ]
+      }
+    },
+    "/api/lights": {
+      "get": {
+        "operationId": "list_lights_api_lights_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LightView"
+                  },
+                  "title": "Response List Lights Api Lights Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Lights",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/lights/add": {
+      "post": {
+        "operationId": "add_by_address_api_lights_add_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddByAddress"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add By Address",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/lights/scan": {
+      "post": {
+        "operationId": "scan_api_lights_scan_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Scan",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/lights/{light_id}": {
+      "delete": {
+        "operationId": "delete_light_api_lights__light_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "light_id",
+            "required": true,
+            "schema": {
+              "title": "Light Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Light",
+        "tags": [
+          "lights"
+        ]
+      },
+      "get": {
+        "operationId": "get_light_api_lights__light_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "light_id",
+            "required": true,
+            "schema": {
+              "title": "Light Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Light",
+        "tags": [
+          "lights"
+        ]
+      },
+      "patch": {
+        "operationId": "update_light_api_lights__light_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "light_id",
+            "required": true,
+            "schema": {
+              "title": "Light Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LightUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Light",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/lights/{light_id}/action": {
+      "post": {
+        "operationId": "act_api_lights__light_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "light_id",
+            "required": true,
+            "schema": {
+              "title": "Light Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionEnvelope"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Act",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/lights/{light_id}/refresh": {
+      "post": {
+        "operationId": "refresh_api_lights__light_id__refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "light_id",
+            "required": true,
+            "schema": {
+              "title": "Light Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/lights/{light_id}/stop": {
+      "post": {
+        "operationId": "stop_api_lights__light_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "light_id",
+            "required": true,
+            "schema": {
+              "title": "Light Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop",
+        "tags": [
+          "lights"
+        ]
+      }
+    },
+    "/api/looks": {
+      "get": {
+        "operationId": "list_looks_api_looks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LookView"
+                  },
+                  "title": "Response List Looks Api Looks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Looks",
+        "tags": [
+          "looks"
+        ]
+      },
+      "post": {
+        "operationId": "create_api_looks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "looks"
+        ]
+      }
+    },
+    "/api/looks/capture": {
+      "post": {
+        "operationId": "capture_api_looks_capture_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Capture"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Capture",
+        "tags": [
+          "looks"
+        ]
+      }
+    },
+    "/api/looks/{look_id}": {
+      "delete": {
+        "operationId": "delete_api_looks__look_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "look_id",
+            "required": true,
+            "schema": {
+              "title": "Look Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete",
+        "tags": [
+          "looks"
+        ]
+      },
+      "patch": {
+        "operationId": "update_api_looks__look_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "look_id",
+            "required": true,
+            "schema": {
+              "title": "Look Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update",
+        "tags": [
+          "looks"
+        ]
+      }
+    },
+    "/api/looks/{look_id}/apply": {
+      "post": {
+        "operationId": "apply_api_looks__look_id__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "look_id",
+            "required": true,
+            "schema": {
+              "title": "Look Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyLook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response Apply Api Looks  Look Id  Apply Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply",
+        "tags": [
+          "looks"
+        ]
+      }
+    },
+    "/api/scenes": {
+      "get": {
+        "operationId": "list_scenes_api_scenes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "light_id",
+            "required": true,
+            "schema": {
+              "title": "Light Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Scenes Api Scenes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Scenes",
+        "tags": [
+          "scenes"
+        ]
+      }
+    },
+    "/api/schedules": {
+      "get": {
+        "operationId": "list_schedules_api_schedules_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleView"
+                  },
+                  "title": "Response List Schedules Api Schedules Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Schedules",
+        "tags": [
+          "schedules"
+        ]
+      },
+      "post": {
+        "operationId": "create_api_schedules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/{schedule_id}": {
+      "delete": {
+        "operationId": "delete_api_schedules__schedule_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete",
+        "tags": [
+          "schedules"
+        ]
+      },
+      "patch": {
+        "operationId": "update_api_schedules__schedule_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchedulePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/schedules/{schedule_id}/run": {
+      "post": {
+        "operationId": "run_now_api_schedules__schedule_id__run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response Run Now Api Schedules  Schedule Id  Run Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Now",
+        "tags": [
+          "schedules"
+        ]
+      }
+    }
+  }
+}

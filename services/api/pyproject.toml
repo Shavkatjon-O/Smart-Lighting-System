@@ -1,0 +1,51 @@
+[project]
+name = "smart-lighting-api"
+version = "0.1.0"
+description = "Light registry, control, effects, schedules and automations API of Smart Lighting System"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "aiosqlite>=0.21",
+    "alembic>=1.16",
+    "fastapi>=0.120",
+    "httpx>=0.28",
+    "light-adapters",
+    "pydantic>=2.11",
+    "pydantic-settings>=2.10",
+    "pyjwt>=2.10",
+    "sqlalchemy[asyncio]>=2.0.41",
+    "tzdata>=2025.2",
+    "uvicorn[standard]>=0.35",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "pytest-asyncio>=1.1",
+    "ruff>=0.12",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+light-adapters = { workspace = true }
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "light_adapters", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
