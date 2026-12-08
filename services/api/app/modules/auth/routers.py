@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.security import COOKIE, issue, password_matches, require_user, token_from, token_valid
 from app.runtime.context import Runtime, runtime_of
@@ -17,6 +17,10 @@ class Session(BaseModel):
 
 class Token(BaseModel):
     token: str
+
+
+class TokenRequest(BaseModel):
+    days: int = Field(default=30, ge=1, le=3650)
 
 
 @router.post("/login", response_model=Session)
@@ -46,5 +50,5 @@ async def session(request: Request, runtime: Runtime = Depends(runtime_of)) -> S
 
 
 @router.post("/token", response_model=Token, dependencies=[Depends(require_user)])
-async def token(runtime: Runtime = Depends(runtime_of)) -> Token:
-    return Token(token=issue(runtime.settings))
+async def token(body: TokenRequest | None = None, runtime: Runtime = Depends(runtime_of)) -> Token:
+    return Token(token=issue(runtime.settings, (body or TokenRequest()).days))

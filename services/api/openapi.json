@@ -632,6 +632,40 @@
         "title": "FlashAction",
         "type": "object"
       },
+      "FrameSides": {
+        "properties": {
+          "bottom": {
+            "default": 0,
+            "maximum": 80.0,
+            "minimum": 0.0,
+            "title": "Bottom",
+            "type": "integer"
+          },
+          "left": {
+            "default": 0,
+            "maximum": 80.0,
+            "minimum": 0.0,
+            "title": "Left",
+            "type": "integer"
+          },
+          "right": {
+            "default": 0,
+            "maximum": 80.0,
+            "minimum": 0.0,
+            "title": "Right",
+            "type": "integer"
+          },
+          "top": {
+            "default": 0,
+            "maximum": 80.0,
+            "minimum": 0.0,
+            "title": "Top",
+            "type": "integer"
+          }
+        },
+        "title": "FrameSides",
+        "type": "object"
+      },
       "GroupAction": {
         "properties": {
           "action": {
@@ -756,6 +790,61 @@
           }
         },
         "title": "HookBody",
+        "type": "object"
+      },
+      "LightSync": {
+        "properties": {
+          "depth": {
+            "default": 0.25,
+            "maximum": 1.0,
+            "minimum": 0.05,
+            "title": "Depth",
+            "type": "number"
+          },
+          "edge": {
+            "default": "full",
+            "enum": [
+              "full",
+              "top",
+              "bottom"
+            ],
+            "title": "Edge",
+            "type": "string"
+          },
+          "frame": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrameSides"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layout": {
+            "default": "columns",
+            "enum": [
+              "columns",
+              "frame",
+              "average"
+            ],
+            "title": "Layout",
+            "type": "string"
+          },
+          "light_id": {
+            "title": "Light Id",
+            "type": "integer"
+          },
+          "reverse": {
+            "default": false,
+            "title": "Reverse",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "light_id"
+        ],
+        "title": "LightSync",
         "type": "object"
       },
       "LightUpdate": {
@@ -1574,6 +1663,24 @@
         "title": "ScheduleView",
         "type": "object"
       },
+      "ScreenSize": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "title": "ScreenSize",
+        "type": "object"
+      },
       "SegmentsAction": {
         "properties": {
           "brightness": {
@@ -1624,6 +1731,166 @@
         "title": "Session",
         "type": "object"
       },
+      "SourceView": {
+        "properties": {
+          "fps": {
+            "title": "Fps",
+            "type": "number"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "browser"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "screen": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreenSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "since": {
+            "title": "Since",
+            "type": "number"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "width",
+          "height",
+          "fps",
+          "since"
+        ],
+        "title": "SourceView",
+        "type": "object"
+      },
+      "SyncSettings": {
+        "properties": {
+          "black_bars": {
+            "default": true,
+            "title": "Black Bars",
+            "type": "boolean"
+          },
+          "brightness": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 100,
+            "title": "Brightness"
+          },
+          "fps": {
+            "default": 25,
+            "maximum": 40.0,
+            "minimum": 10.0,
+            "title": "Fps",
+            "type": "integer"
+          },
+          "lights": {
+            "items": {
+              "$ref": "#/components/schemas/LightSync"
+            },
+            "maxItems": 32,
+            "title": "Lights",
+            "type": "array"
+          },
+          "saturation": {
+            "default": 1.2,
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Saturation",
+            "type": "number"
+          },
+          "smoothing": {
+            "default": 150,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Smoothing",
+            "type": "integer"
+          }
+        },
+        "title": "SyncSettings",
+        "type": "object"
+      },
+      "SyncView": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "lights": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lights",
+            "type": "array"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SyncSettings"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceView"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "running",
+          "settings",
+          "source",
+          "sources",
+          "lights"
+        ],
+        "title": "SyncView",
+        "type": "object"
+      },
       "Token": {
         "properties": {
           "token": {
@@ -1635,6 +1902,19 @@
           "token"
         ],
         "title": "Token",
+        "type": "object"
+      },
+      "TokenRequest": {
+        "properties": {
+          "days": {
+            "default": 30,
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          }
+        },
+        "title": "TokenRequest",
         "type": "object"
       },
       "ValidationError": {
@@ -1853,6 +2133,23 @@
     "/api/auth/token": {
       "post": {
         "operationId": "token_api_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TokenRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -1863,6 +2160,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Token",
@@ -3119,6 +3426,110 @@
         "summary": "Run Now",
         "tags": [
           "schedules"
+        ]
+      }
+    },
+    "/api/sync": {
+      "get": {
+        "operationId": "read_api_sync_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
+    "/api/sync/settings": {
+      "put": {
+        "operationId": "configure_api_sync_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Configure",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
+    "/api/sync/start": {
+      "post": {
+        "operationId": "start_api_sync_start_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
+    "/api/sync/stop": {
+      "post": {
+        "operationId": "stop_api_sync_stop_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stop",
+        "tags": [
+          "sync"
         ]
       }
     }
