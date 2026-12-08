@@ -1,2 +1,2 @@
 [tool.uv.workspace]
-members = ["services/api", "packages/light-adapters"]
+members = ["services/api", "packages/light-adapters", "apps/screen-agent"]
