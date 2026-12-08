@@ -37,11 +37,11 @@ def test_color_white_brightness_and_power(signed_in, fake, light):
     assert fake.commands("turn")[-1] is False
 
 
-def test_segments_send_one_packet_per_color(signed_in, fake, light):
+def test_segments_paint_every_segment(signed_in, fake, light):
     colors = ["#ff0000"] * 5 + ["#00ff00"] * 5 + ["#0000ff"] * 5
     state = act(signed_in, light["id"], {"kind": "segments", "colors": colors})["state"]
     assert state["mode"] == "segments" and len(state["segments"]) == 15
-    assert len(fake.commands("ptReal")[-1]) == 3
+    assert fake.commands("segments")[-1] == colors
 
 
 def test_segments_are_resampled_to_the_strip(signed_in, fake, light):

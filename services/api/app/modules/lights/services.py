@@ -12,7 +12,7 @@ from app.modules.looks.models import Look
 from app.runtime.context import Runtime
 from app.runtime.controller import LightRuntime
 from light_adapters import DiscoveredLight
-from light_adapters.govee import describe
+from light_adapters.catalog import describe
 
 ACTION = TypeAdapter(Action)
 

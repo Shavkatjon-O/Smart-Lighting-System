@@ -106,3 +106,12 @@ async def test_status_times_out_quietly():
         assert await transport.status("127.0.0.1", timeout=0.2) is None
     finally:
         await transport.close()
+
+
+async def test_segments_send_one_packet_per_color(pair):
+    transport, light = pair
+    red, green, blue = Color(255, 0, 0), Color(0, 255, 0), Color(0, 0, 255)
+    await transport.segments("127.0.0.1", [red] * 5 + [green] * 5 + [blue] * 5)
+    await asyncio.sleep(0.1)
+    assert [message["cmd"] for message in light.received] == ["ptReal"]
+    assert len(light.received[0]["data"]["command"]) == 3

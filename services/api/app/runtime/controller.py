@@ -19,7 +19,8 @@ from app.modules.lights.actions import (
 )
 from app.runtime.hub import LiveHub
 from light_adapters import BLACK, Capabilities, Color
-from light_adapters.govee import LanTransport, packets
+from light_adapters.govee import packets
+from light_adapters.transports import Transports
 
 ControlAction = (
     PowerAction
@@ -91,7 +92,7 @@ def resample(colors: list[str], count: int) -> list[str]:
 
 
 class Controller:
-    def __init__(self, transport: LanTransport, hub: LiveHub, fps: float = 20.0) -> None:
+    def __init__(self, transport: Transports, hub: LiveHub, fps: float = 20.0) -> None:
         self.transport = transport
         self.hub = hub
         self.fps = fps
@@ -221,12 +222,7 @@ class Controller:
             self.set_mode(runtime.state, "color", color=average.hex())
             return
         colors = resample(colors, count)
-        groups: dict[str, list[int]] = {}
-        for index, value in enumerate(colors):
-            groups.setdefault(value, []).append(index)
-        commands = [packets.segment_color(Color.from_hex(value), indexes) for value, indexes in groups.items()]
-        for start in range(0, len(commands), 8):
-            await self.transport.pt_real(address, commands[start : start + 8])
+        await self.transport.segments(address, [Color.from_hex(value) for value in colors])
         self.set_mode(runtime.state, "segments", segments=colors)
 
     async def start_effect(self, runtime: LightRuntime, name: str, params: dict | None) -> None:

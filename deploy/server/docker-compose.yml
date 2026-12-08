@@ -12,6 +12,10 @@ services:
     environment:
       SLS_ADMIN_PASSWORD: ${SLS_ADMIN_PASSWORD:?set SLS_ADMIN_PASSWORD in .env}
       SLS_SECRET_KEY: ${SLS_SECRET_KEY:?set SLS_SECRET_KEY in .env}
+    devices:
+      - ${SLS_LIGHT_BAR:-/dev/null}:/dev/light-bar
+    group_add:
+      - ${SLS_LIGHT_BAR_GROUP:-46}
     volumes:
       - lighting-data:/data
     restart: unless-stopped

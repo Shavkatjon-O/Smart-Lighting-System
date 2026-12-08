@@ -166,6 +166,14 @@ class LanTransport:
     async def pt_real(self, address: str, commands: Sequence[bytes]) -> None:
         await self.send(address, "ptReal", {"command": [packets.encode(command) for command in commands]})
 
+    async def segments(self, address: str, colors: Sequence[Color]) -> None:
+        groups: dict[Color, list[int]] = {}
+        for index, color in enumerate(colors):
+            groups.setdefault(color, []).append(index)
+        commands = [packets.segment_color(color, indexes) for color, indexes in groups.items()]
+        for start in range(0, len(commands), 8):
+            await self.pt_real(address, commands[start : start + 8])
+
     async def realtime(self, address: str, on: bool) -> None:
         await self.send(address, "razer", {"pt": packets.encode(packets.realtime_mode(on))})
 
