@@ -27,6 +27,8 @@ from app.runtime.hub import LiveHub
 from app.runtime.sync import ScreenSync
 from app.workers import loops
 from light_adapters.govee import LanTransport
+from light_adapters.robobloq import UsbTransport
+from light_adapters.transports import Transports
 
 log = logging.getLogger("lighting")
 
@@ -38,17 +40,30 @@ ERRORS: list[tuple[type[Exception], int]] = [
     (Unreachable, 409),
     (Unsupported, 422),
     (ValueError, 422),
+    (OSError, 503),
 ]
 
 
-def build_runtime(settings: Settings, transport: LanTransport | None = None) -> Runtime:
-    database = Database(settings.database_url)
-    transport = transport or LanTransport(
+def build_transports(settings: Settings) -> Transports:
+    lan = LanTransport(
         bind_address=settings.lan_bind,
         interface_address=settings.lan_interface,
         command_gap=settings.command_gap,
         frame_gap=settings.frame_gap,
     )
+    usb = None
+    if settings.usb_paths():
+        usb = UsbTransport(
+            devices=settings.usb_paths(),
+            command_gap=settings.usb_command_gap,
+            frame_gap=settings.usb_frame_gap,
+        )
+    return Transports(lan, usb)
+
+
+def build_runtime(settings: Settings, transport: Transports | None = None) -> Runtime:
+    database = Database(settings.database_url)
+    transport = transport or build_transports(settings)
     hub = LiveHub()
     controller = Controller(transport, hub)
 
@@ -67,9 +82,7 @@ def build_runtime(settings: Settings, transport: LanTransport | None = None) -> 
     return runtime
 
 
-def create_app(
-    settings: Settings | None = None, transport: LanTransport | None = None, workers: bool = True
-) -> FastAPI:
+def create_app(settings: Settings | None = None, transport: Transports | None = None, workers: bool = True) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager

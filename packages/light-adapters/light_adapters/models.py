@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from math import log
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +40,19 @@ class Color:
 
 
 BLACK = Color(0, 0, 0)
+
+
+def kelvin_to_rgb(kelvin: int) -> Color:
+    temperature = max(1000, min(40000, kelvin)) / 100
+    if temperature <= 66:
+        red = 255.0
+        green = 99.4708025861 * log(temperature) - 161.1195681661
+        blue = 0.0 if temperature <= 19 else 138.5177312231 * log(temperature - 10) - 305.0447927307
+    else:
+        red = 329.698727446 * (temperature - 60) ** -0.1332047592
+        green = 288.1221695283 * (temperature - 60) ** -0.0755148492
+        blue = 255.0
+    return Color.clamped(red, green, blue)
 
 
 @dataclass(slots=True)

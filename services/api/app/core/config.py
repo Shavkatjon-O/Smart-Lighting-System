@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     command_gap: float = 0.12
     frame_gap: float = 0.03
 
+    usb_devices: str = "/dev/hidraw*"
+    usb_command_gap: float = 0.01
+    usb_frame_gap: float = 0.003
+
     timezone: str = "UTC"
 
     cloud_api_key: str = Field(default="", repr=False)
@@ -35,6 +39,9 @@ class Settings(BaseSettings):
 
     def bind_addresses(self) -> list[str]:
         return [part.strip() for part in self.bind.split(",") if part.strip()]
+
+    def usb_paths(self) -> list[str]:
+        return [part.strip() for part in self.usb_devices.split(",") if part.strip()]
 
     def target_addresses(self) -> list[str]:
         return [part.strip() for part in self.lan_targets.split(",") if part.strip()]

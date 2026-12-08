@@ -51,6 +51,9 @@ class FakeTransport:
     async def kelvin(self, address: str, kelvin: int) -> None:
         self.sent.append((address, "kelvin", kelvin))
 
+    async def segments(self, address: str, colors) -> None:
+        self.sent.append((address, "segments", [color.hex() for color in colors]))
+
     async def pt_real(self, address: str, commands) -> None:
         self.sent.append((address, "ptReal", [base64.b64encode(item).decode() for item in commands]))
 

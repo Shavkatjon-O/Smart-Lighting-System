@@ -8,14 +8,14 @@ from app.core.database import Database
 from app.runtime.controller import Controller
 from app.runtime.hub import LiveHub
 from app.runtime.sync import ScreenSync
-from light_adapters.govee import LanTransport
+from light_adapters.transports import Transports
 
 
 @dataclass
 class Runtime:
     settings: Settings
     database: Database
-    transport: LanTransport
+    transport: Transports
     hub: LiveHub
     controller: Controller
     sync: ScreenSync
