@@ -7,10 +7,10 @@ The screen agent is a small desktop program that lets the strip follow the scree
 The agent runs on the system Python 3 of a Linux desktop with the distribution's PyGObject, GStreamer and libsoup 3 bindings, and needs nothing from pip. On Ubuntu these come from the packages below; a desktop install usually has all of them.
 
 ```
-sudo apt install python3-gi gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 gir1.2-soup-3.0 gstreamer1.0-pipewire gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+sudo apt install python3-gi gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 gir1.2-soup-3.0 gstreamer1.0-pipewire gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-gl
 ```
 
-On a Wayland session the agent captures through the ScreenCast portal of the desktop and PipeWire. On an X11 session it reads the screen directly.
+On a Wayland session the agent captures through the ScreenCast portal of the desktop and PipeWire. It takes the frames in GPU memory and shrinks them on the graphics card before reading them back, which keeps the processor use low and keeps frames coming while a full-screen video or game is shown directly on the monitor; the desktop sends no frames from shared memory in that case. When the graphics stack cannot take GPU frames, the agent falls back to shared memory by itself. On an X11 session it reads the screen directly.
 
 ## Pair
 

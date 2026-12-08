@@ -3,6 +3,7 @@ import os
 import threading
 import time
 from collections.abc import Callable
+from dataclasses import replace
 
 from screen_agent import pipelines
 from screen_agent.bindings import GLib, Gst, GstApp, GstVideo
@@ -49,6 +50,8 @@ class Pipeline:
         self.source = self.pipeline.get_by_name("source")
         self.middle_filter = self.pipeline.get_by_name("middle")
         self.size_filter = self.pipeline.get_by_name("size")
+        self.gpu_filters = [self.pipeline.get_by_name(f"gpu{index}") for index in range(1, pipelines.GPU_STAGES + 1)]
+        self.delivered = 0
         self.sink = self.pipeline.get_by_name("sink")
         self.source.get_static_pad("src").add_probe(
             Gst.PadProbeType.BUFFER | Gst.PadProbeType.EVENT_DOWNSTREAM, self.probe
@@ -96,7 +99,12 @@ class Pipeline:
 
     def resize(self, screen_width: int, screen_height: int) -> None:
         width, height = frame_size(self.width, screen_width, screen_height)
-        middle = pipelines.scale_plan(screen_width, screen_height, width, height)
+        base = (screen_width, screen_height)
+        if self.spec.gpu:
+            for capsfilter, size in zip(self.gpu_filters, pipelines.gpu_plan(screen_width, screen_height)):
+                capsfilter.set_property("caps", Gst.Caps.from_string(pipelines.gpu_caps(*size)))
+                base = size
+        middle = pipelines.scale_plan(*base, width, height)
         self.middle_filter.set_property("caps", Gst.Caps.from_string(pipelines.size_caps(*middle)))
         self.size_filter.set_property("caps", Gst.Caps.from_string(pipelines.size_caps(width, height)))
 
@@ -137,6 +145,7 @@ class Pipeline:
             frame, self.latest = self.latest, None
             self.pending = False
         if frame is not None and self.running:
+            self.delivered += 1
             self.on_frame(frame)
         return False
 
@@ -203,6 +212,7 @@ class ScreenCapture:
         try:
             self.pipeline = Pipeline(spec, self.width, self.fps, self.frame, self.size, self.failed)
         except GLib.Error as error:
+            self.pipeline = None
             self.failed(f"cannot build the capture pipeline: {error.message}")
             return
         self.pipeline.start()
@@ -216,7 +226,7 @@ class ScreenCapture:
             self.restore_token = stream.restore_token
             self.on_restore_token(stream.restore_token)
         log.info("screen cast started on node %s, %sx%s", stream.node, stream.width, stream.height)
-        self.run(pipelines.SourceSpec(kind=pipelines.PORTAL, fd=stream.fd, node=stream.node))
+        self.run(pipelines.SourceSpec(kind=pipelines.PORTAL, fd=stream.fd, node=stream.node, gpu=True))
 
     def portal_failed(self, error: Exception) -> None:
         self.end(str(error), not isinstance(error, PortalCancelled))
@@ -233,6 +243,14 @@ class ScreenCapture:
             self.on_size(width, height)
 
     def failed(self, reason: str) -> None:
+        pipeline, spec = self.pipeline, self.spec
+        if self.active and spec is not None and spec.gpu and (pipeline is None or not pipeline.delivered):
+            log.warning("GPU capture failed (%s), using shared memory", reason)
+            self.pipeline = None
+            if pipeline is not None:
+                pipeline.stop()
+            self.run(replace(spec, gpu=False))
+            return
         self.end(reason, True)
 
     def end(self, reason: str, retry: bool) -> None:

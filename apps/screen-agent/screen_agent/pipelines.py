@@ -7,6 +7,8 @@ X11 = "x11"
 SYNTHETIC = "synthetic"
 
 MAX_STAGE_FACTOR = 60
+GPU_LIMIT = 1024
+GPU_STAGES = 2
 
 SCALE = (
     "videoscale name=reduce method=bilinear2 add-borders=false ! capsfilter name=middle caps=video/x-raw "
@@ -24,6 +26,7 @@ class SourceSpec:
     width: int = 3440
     height: int = 1440
     rate: int = 30
+    gpu: bool = False
 
 
 def choose_backend(environ: Mapping[str, str]) -> str:
@@ -39,10 +42,21 @@ def choose_backend(environ: Mapping[str, str]) -> str:
 
 def source_description(spec: SourceSpec, fps: int) -> str:
     if spec.kind == PORTAL:
-        return (
+        source = (
             f"pipewiresrc name=source fd={spec.fd} path={spec.node} do-timestamp=true "
-            f"client-name=smart-lighting-screen-agent ! video/x-raw,max-framerate={fps}/1"
+            f"client-name=smart-lighting-screen-agent"
         )
+        if spec.gpu:
+            stages = " ".join(
+                f"! glcolorscale ! capsfilter name=gpu{index} caps=video/x-raw(memory:GLMemory)"
+                for index in range(1, GPU_STAGES + 1)
+            )
+            return (
+                f'{source} ! capsfilter caps="video/x-raw(memory:DMABuf),max-framerate={fps}/1;'
+                f'video/x-raw,max-framerate={fps}/1" '
+                f"! glupload ! glcolorconvert ! video/x-raw(memory:GLMemory),format=RGBA {stages} ! gldownload"
+            )
+        return f"{source} ! video/x-raw,max-framerate={fps}/1"
     if spec.kind == X11:
         return f"ximagesrc name=source use-damage=false show-pointer=false ! video/x-raw,framerate={fps}/1"
     if spec.kind == SYNTHETIC:
@@ -69,6 +83,20 @@ def middle_length(source: int, target: int) -> int:
 
 def scale_plan(screen_width: int, screen_height: int, width: int, height: int) -> tuple[int, int]:
     return middle_length(screen_width, width), middle_length(screen_height, height)
+
+
+def gpu_plan(screen_width: int, screen_height: int) -> list[tuple[int, int]]:
+    sizes = []
+    width, height = screen_width, screen_height
+    for _ in range(GPU_STAGES):
+        if width > GPU_LIMIT:
+            width, height = max(1, width // 2), max(1, height // 2)
+        sizes.append((width, height))
+    return sizes
+
+
+def gpu_caps(width: int, height: int) -> str:
+    return f"video/x-raw(memory:GLMemory),width={width},height={height}"
 
 
 def follows_fps(spec: SourceSpec) -> bool:
