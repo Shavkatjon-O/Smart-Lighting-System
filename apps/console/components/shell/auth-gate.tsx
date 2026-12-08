@@ -18,6 +18,8 @@ import {
   startLive,
   stopLive,
 } from "@/lib/store"
+import { stopShare } from "@/lib/share"
+import { resetSync } from "@/lib/sync"
 
 type Status = "checking" | "in" | "out" | "error"
 
@@ -40,6 +42,8 @@ function resetAll() {
   automationsResource.reset()
   effectsResource.reset()
   musicModesResource.reset()
+  resetSync()
+  stopShare()
 }
 
 export function AuthGate({ children }: { children: React.ReactNode }) {

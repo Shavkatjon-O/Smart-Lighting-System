@@ -6,9 +6,12 @@ import { ChevronRightIcon } from "lucide-react"
 import { BrightnessSlider } from "@/components/controls/level-slider"
 import { LightStrip } from "@/components/lights/light-strip"
 import { StatusDot } from "@/components/shell/primitives"
+import { StopSyncButton } from "@/components/sync/stop-sync"
 import { Switch } from "@/components/ui/switch"
+import { cssGradient } from "@/lib/color"
 import { accentFill, modeLabel } from "@/lib/format"
 import { act, effectsResource, musicModesResource } from "@/lib/store"
+import { useSyncColors } from "@/lib/sync"
 import type { Light } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -19,8 +22,10 @@ export function lightHref(id: number): string {
 export function LightCard({ light }: { light: Light }) {
   const { data: effects } = effectsResource.use()
   const { data: modes } = musicModesResource.use()
-  const accent = accentFill(light)
   const on = light.online && light.state.on
+  const syncing = on && light.state.mode === "sync"
+  const syncColors = useSyncColors(light.id)
+  const accent = syncing && syncColors && syncColors.length > 0 ? cssGradient(syncColors, "180deg") : accentFill(light)
   const reachable = light.online || Boolean(light.address)
 
   return (
@@ -62,6 +67,11 @@ export function LightCard({ light }: { light: Light }) {
       <div className="px-4 pt-3.5 pl-5">
         <LightStrip light={light} />
       </div>
+      {syncing ? (
+        <div className="px-4 pt-3 pl-5">
+          <StopSyncButton />
+        </div>
+      ) : null}
       <div className="px-4 pt-2 pb-3 pl-5">
         <BrightnessSlider
           compact

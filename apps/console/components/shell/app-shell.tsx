@@ -46,7 +46,7 @@ function TabBar({ pathname }: { pathname: string }) {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-surface/90 pb-safe backdrop-blur-md md:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-lg grid-cols-5 px-safe">
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-6 px-safe">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item, pathname)
           const Icon = item.icon
@@ -56,7 +56,7 @@ function TabBar({ pathname }: { pathname: string }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 text-[11px] transition-colors",
+                "flex min-w-0 flex-col items-center justify-center gap-1 text-[11px] whitespace-nowrap transition-colors max-[400px]:text-[10px] max-[360px]:tracking-tight",
                 active ? "font-medium text-foreground" : "text-text-3",
               )}
             >

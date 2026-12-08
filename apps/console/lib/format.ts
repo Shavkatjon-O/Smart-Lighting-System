@@ -50,6 +50,8 @@ export function modeLabel(light: Light, effects?: EffectInfo[] | null, modes?: M
       return state.scene?.name || "Scene"
     case "music":
       return state.music ? `Music, ${musicModeLabel(state.music.mode, modes)}` : "Music"
+    case "sync":
+      return state.sync?.source ? `Screen sync from ${state.sync.source}` : "Screen sync"
     default:
       return "On"
   }

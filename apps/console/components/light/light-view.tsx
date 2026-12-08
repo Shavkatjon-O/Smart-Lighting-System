@@ -7,6 +7,7 @@ import {
   BlendIcon,
   BookmarkPlusIcon,
   LightbulbOffIcon,
+  MonitorIcon,
   MusicIcon,
   PaletteIcon,
   RainbowIcon,
@@ -28,11 +29,14 @@ import { WhiteTab } from "@/components/light/white-tab"
 import { LightStrip } from "@/components/lights/light-strip"
 import { PageBody, PageHeader } from "@/components/shell/page-header"
 import { EmptyState, LoadingState } from "@/components/shell/primitives"
+import { StopSyncButton } from "@/components/sync/stop-sync"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { cssGradient } from "@/lib/color"
 import { accentFill, modeLabel } from "@/lib/format"
 import { act, effectsResource, musicModesResource, useLights } from "@/lib/store"
+import { useSyncColors } from "@/lib/sync"
 import type { Light } from "@/lib/types"
 
 type TabKey = "color" | "white" | "segments" | "effects" | "scenes" | "music" | "settings"
@@ -73,6 +77,20 @@ function Hero({ light }: { light: Light }) {
         />
       </div>
       <LightStrip light={light} className="h-4" />
+      {light.online && light.state.on && light.state.mode === "sync" ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-surface-2 px-3 py-2">
+          <span className="flex min-w-0 items-center gap-2 text-[13px] text-text-2">
+            <MonitorIcon className="size-4 shrink-0" aria-hidden />
+            <span className="min-w-0">
+              Following the screen.{" "}
+              <Link href="/sync/" className="font-medium text-foreground underline-offset-4 hover:underline">
+                Sync settings
+              </Link>
+            </span>
+          </span>
+          <StopSyncButton size="sm" />
+        </div>
+      ) : null}
       <BrightnessSlider
         value={light.state.brightness}
         disabled={!reachable}
@@ -107,6 +125,9 @@ function LightDetail({ light }: { light: Light }) {
   const shown = tabs.filter((item) => item.show)
   const current = shown.some((item) => item.key === tab) ? tab : shown[0].key
   const subtitle = [light.room, light.model_name].filter(Boolean).join(", ")
+  const syncColors = useSyncColors(light.id)
+  const syncing = light.online && light.state.on && light.state.mode === "sync"
+  const accent = syncing && syncColors && syncColors.length > 0 ? cssGradient(syncColors, "135deg") : accentFill(light, "135deg")
 
   React.useEffect(() => {
     const active = listRef.current?.querySelector<HTMLElement>("[data-state=active]")
@@ -119,7 +140,7 @@ function LightDetail({ light }: { light: Light }) {
         title={light.name}
         subtitle={subtitle}
         back={{ href: "/", label: "Back to home" }}
-        accent={accentFill(light, "135deg")}
+        accent={accent}
         actions={
           <Button variant="outline" size="sm" onClick={() => setSaving(true)}>
             <BookmarkPlusIcon />

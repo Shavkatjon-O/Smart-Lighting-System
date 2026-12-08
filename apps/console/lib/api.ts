@@ -13,6 +13,8 @@ import type {
   Scene,
   Schedule,
   ScheduleBody,
+  SyncSettings,
+  SyncView,
 } from "@/lib/types"
 
 export class ApiError extends Error {
@@ -25,7 +27,7 @@ export class ApiError extends Error {
   }
 }
 
-type Method = "GET" | "POST" | "PATCH" | "DELETE"
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
 interface RequestOptions {
   method?: Method
@@ -174,6 +176,11 @@ export const api = {
       `/automations/${id}/test${variant ? `?variant=${encodeURIComponent(variant)}` : ""}`,
       { method: "POST" },
     ),
+
+  sync: (signal?: AbortSignal) => request<SyncView>("/sync", { signal }),
+  saveSync: (settings: SyncSettings) => request<SyncView>("/sync/settings", { method: "PUT", body: settings }),
+  startSync: () => request<SyncView>("/sync/start", { method: "POST" }),
+  stopSync: () => request<SyncView>("/sync/stop", { method: "POST" }),
 }
 
 export function failedResults(results: GroupResults): string[] {
