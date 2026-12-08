@@ -1,0 +1,38 @@
+name: image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/api/**"
+      - "packages/light-adapters/**"
+      - "apps/console/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".dockerignore"
+      - ".github/workflows/image.yml"
+  pull_request:
+    paths:
+      - "services/api/**"
+      - "packages/light-adapters/**"
+      - "apps/console/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".dockerignore"
+      - ".github/workflows/image.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the service image
+        run: docker build -f services/api/Dockerfile -t smart-lighting-system:ci .

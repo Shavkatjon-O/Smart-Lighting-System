@@ -1,0 +1,45 @@
+name: light-adapters
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/light-adapters/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/light-adapters.yml"
+  pull_request:
+    paths:
+      - "packages/light-adapters/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/light-adapters.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  light-adapters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/light-adapters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install the workspace
+        working-directory: .
+        run: uv sync --frozen --all-packages
+      - name: Lint
+        run: uv run --frozen ruff check .
+      - name: Check formatting
+        run: uv run --frozen ruff format --check .
+      - name: Test
+        run: uv run --frozen pytest -q
