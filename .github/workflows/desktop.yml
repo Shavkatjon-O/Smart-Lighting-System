@@ -1,0 +1,113 @@
+name: desktop
+
+on:
+  push:
+    branches: [main]
+    tags: ["desktop-v*"]
+    paths:
+      - "apps/desktop/**"
+      - "apps/console/**"
+      - "services/api/**"
+      - "packages/light-adapters/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "scripts/build-desktop.sh"
+      - ".github/workflows/desktop.yml"
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "apps/console/**"
+      - "services/api/**"
+      - "packages/light-adapters/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "scripts/build-desktop.sh"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            installer: apps/desktop/dist/installers/*.deb
+          - os: windows-2025
+            installer: apps/desktop/dist/installers/*.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Enable pnpm
+        run: corepack enable
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install the shell
+        working-directory: apps/desktop
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        working-directory: apps/desktop
+        run: pnpm lint
+      - name: Type check
+        working-directory: apps/desktop
+        run: pnpm typecheck
+      - name: Test
+        working-directory: apps/desktop
+        run: pnpm test
+      - name: Build the console
+        run: scripts/build-desktop.sh console
+      - name: Freeze the service
+        run: scripts/build-desktop.sh service
+      - name: Check the frozen service
+        run: scripts/build-desktop.sh check
+      - name: Package
+        run: scripts/build-desktop.sh package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}
+          path: ${{ matrix.installer }}
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match the tag to the app version
+        run: |
+          version="$(node -p "require('./apps/desktop/package.json').version")"
+          test "$GITHUB_REF_NAME" = "desktop-v$version"
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" installers/*
+          --title "Desktop app ${GITHUB_REF_NAME#desktop-v}"
+          --generate-notes

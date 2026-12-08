@@ -1,5 +1,7 @@
 # Installation
 
+This page runs the service as a server. The desktop app runs the same system on one Ubuntu or Windows computer without Docker; see [Desktop app](desktop.md).
+
 ## Run the service
 
 The service and the console run in one container with host networking, because discovery sends multicast on the home network. The computer needs Docker and a place on the same network as the lights.

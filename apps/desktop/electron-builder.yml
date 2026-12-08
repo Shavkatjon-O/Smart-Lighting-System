@@ -1,0 +1,41 @@
+appId: uz.smartlighting.desktop
+productName: Smart Lighting System
+executableName: smart-lighting-system
+copyright: Copyright 2026 Shavkatjon-O
+directories:
+  output: dist/installers
+  buildResources: resources
+files:
+  - package.json
+  - out/**/*.js
+  - "!out/**/*.test.js"
+extraResources:
+  - from: ../console/out
+    to: console
+  - from: dist/smart-lighting-service
+    to: service
+linux:
+  target:
+    - deb
+  category: Utility
+  icon: ../console/public/icon-512.png
+  synopsis: Control the lights of this home from the desktop
+  description: Smart Lighting System controls Wi-Fi light strips and the USB monitor light bar from this computer, with effects, scenes, screen sync, looks, schedules and automations.
+  artifactName: smart-lighting-system_${version}_${arch}.${ext}
+  desktop:
+    entry:
+      StartupWMClass: smart-lighting-system
+deb:
+  afterInstall: dist/after-install.tpl
+  fpm:
+    - resources/70-smart-lighting-light-bar.rules=/usr/lib/udev/rules.d/70-smart-lighting-light-bar.rules
+win:
+  target:
+    - nsis
+  icon: ../console/public/icon-512.png
+  artifactName: Smart-Lighting-System-Setup-${version}.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+  shortcutName: Smart Lighting System
+publish: null

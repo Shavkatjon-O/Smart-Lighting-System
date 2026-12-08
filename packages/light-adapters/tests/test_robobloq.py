@@ -1,13 +1,17 @@
 import asyncio
 import os
+import queue
 import socket
+import threading
 
 import pytest
 
 from light_adapters import Color
 from light_adapters.catalog import describe
-from light_adapters.robobloq import UsbTransport, packets
-from light_adapters.transports import Transports
+from light_adapters.robobloq import HidapiPorts, UsbTransport, packets
+from light_adapters.robobloq.hidraw import Hidraw
+from light_adapters.robobloq.usb import exchange
+from light_adapters.transports import Transports, is_usb
 
 RED = Color(255, 0, 0)
 BLUE = Color(0, 0, 255)
@@ -84,53 +88,55 @@ def test_parse_info_reads_leds_uuid_brightness_and_firmware():
 
 class FakeBar:
     def __init__(self) -> None:
-        host, device = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-        self.host = host.detach()
-        os.set_blocking(self.host, False)
-        self.device = device
-        self.device.setblocking(False)
+        self.replies: queue.Queue[bytes] = queue.Queue()
         self.packets: list[bytes] = []
-        self.task: asyncio.Task | None = None
+        self.closed = False
 
-    async def run(self) -> None:
-        loop = asyncio.get_running_loop()
-        while True:
-            data = await loop.sock_recv(self.device, 128)
-            if not data:
-                return
-            assert len(data) == 65 and data[0] == 0
-            report = data[1:]
-            size = int.from_bytes(report[2:4], "big") if report[:2] == b"SC" else report[2]
-            packet = report[:size]
-            self.packets.append(packet)
-            if packet[:2] == b"RB" and packet[4] == packets.READ_INFO:
-                await loop.sock_sendall(self.device, reply(packet[3]))
+    def write(self, report: bytes) -> None:
+        if self.closed:
+            raise OSError("closed")
+        assert len(report) == 65 and report[0] == 0
+        data = report[1:]
+        size = int.from_bytes(data[2:4], "big") if data[:2] == b"SC" else data[2]
+        packet = data[:size]
+        self.packets.append(packet)
+        if packet[:2] == b"RB" and packet[4] == packets.READ_INFO:
+            self.replies.put(reply(packet[3]))
+
+    def read(self, timeout: float) -> bytes | None:
+        try:
+            if timeout <= 0:
+                return self.replies.get_nowait()
+            return self.replies.get(timeout=timeout)
+        except queue.Empty:
+            return None
+
+    def close(self) -> None:
+        self.closed = True
 
     def actions(self) -> list[int]:
         return [packet[5] if packet[:2] == b"SC" else packet[4] for packet in self.packets]
 
 
-class Wired(UsbTransport):
+class FakePorts:
     def __init__(self, bar: FakeBar) -> None:
-        super().__init__(devices=(), command_gap=0.0, frame_gap=0.0, revert_delay=0.02)
-        self.fake = bar
+        self.bar = bar
+        self.opened = 0
 
     def candidates(self) -> list[str]:
         return [PATH]
 
-    def connect(self, path: str) -> int:
-        return self.fake.host
+    def open(self, address: str) -> FakeBar:
+        self.opened += 1
+        return self.bar
 
 
 @pytest.fixture
 async def wired():
     bar = FakeBar()
-    bar.task = asyncio.create_task(bar.run())
-    transport = Wired(bar)
+    transport = UsbTransport(ports=FakePorts(bar), command_gap=0.0, frame_gap=0.0, revert_delay=0.02)
     yield transport, bar
     await transport.close()
-    bar.task.cancel()
-    bar.device.close()
 
 
 async def test_scan_reads_the_bar(wired):
@@ -157,7 +163,6 @@ async def test_power_on_repaints_the_last_look(wired):
     await transport.color(PATH, RED)
     await transport.power(PATH, False)
     await transport.power(PATH, True)
-    await asyncio.sleep(0.05)
     assert bar.actions() == [packets.SECTION_LED, packets.TURN_OFF, packets.SECTION_LED]
     assert bar.packets[0][5:10] == bytes([1, 255, 0, 0, packets.TO_END])
     assert bar.packets[-1][5:10] == bytes([1, 255, 0, 0, packets.TO_END])
@@ -167,7 +172,6 @@ async def test_brightness_turns_an_off_bar_on_first(wired):
     transport, bar = wired
     await transport.power(PATH, False)
     await transport.brightness(PATH, 100)
-    await asyncio.sleep(0.05)
     assert bar.actions() == [packets.TURN_OFF, packets.SECTION_LED, packets.BRIGHTNESS]
     assert bar.packets[-1][5] == 255
 
@@ -229,3 +233,182 @@ def test_catalog_knows_the_light_bar():
     assert name == "SyncLight USB Light Bar"
     assert capabilities.realtime and capabilities.segments == 15 and not capabilities.scenes
     assert describe("H619A")[1].scenes
+
+
+def test_windows_device_paths_are_usb():
+    assert is_usb("/dev/hidraw2")
+    assert is_usb("\\\\?\\HID#VID_1A86&PID_FE07&MI_00#7&1&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}")
+    assert not is_usb("192.168.1.50")
+
+
+def test_exchange_skips_stale_reports_and_other_replies():
+    bar = FakeBar()
+    bar.replies.put(b"RB" + bytes([7, 1, packets.SECTION_LED]) + bytes(59))
+    bar.replies.put(b"RB" + bytes([7, 2, packets.TURN_OFF]) + bytes(59))
+    answer = exchange(bar, packets.info(5), 0.5)
+    assert answer is not None and packets.parse_info(answer).leds == 25
+    assert bar.replies.empty() and bar.actions() == [packets.READ_INFO]
+
+
+def test_exchange_gives_up_after_the_timeout():
+    class Silent(FakeBar):
+        def write(self, report: bytes) -> None:
+            self.packets.append(report[1:])
+
+    assert exchange(Silent(), packets.info(5), 0.05) is None
+
+
+async def test_a_lost_bar_is_released_and_reopened(wired):
+    transport, bar = wired
+    await transport.color(PATH, RED)
+    bar.closed = True
+    with pytest.raises(OSError):
+        await transport.color(PATH, BLUE)
+    assert PATH not in transport.bars
+    bar.closed = False
+    await transport.color(PATH, BLUE)
+    assert transport.ports.opened == 2
+
+
+def test_hidraw_writes_reports_and_reads_with_a_timeout():
+    host, device = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    port = Hidraw(host.detach())
+    os.set_blocking(port.descriptor, False)
+    try:
+        port.write(packets.report(packets.info(1)))
+        assert device.recv(128)[1:3] == b"RB"
+        assert port.read(0.01) is None
+        device.send(reply(1))
+        assert port.read(0.5)[:2] == b"RB"
+    finally:
+        port.close()
+        device.close()
+    assert port.descriptor == -1
+
+
+class FakeHandle:
+    def __init__(self, library: "FakeHid") -> None:
+        self.library = library
+        self.path = b""
+        self.nonblocking = False
+        self.written: list[bytes] = []
+        self.closed = False
+
+    def open_path(self, path: bytes) -> None:
+        if path not in [entry["path"] for entry in self.library.entries]:
+            raise OSError("open failed")
+        self.path = path
+
+    def set_nonblocking(self, value: int) -> int:
+        self.nonblocking = bool(value)
+        return 0
+
+    def write(self, data: bytes) -> int:
+        self.written.append(bytes(data))
+        return len(data) if self.library.writable else -1
+
+    def read(self, size: int, timeout: int = 0) -> list[int]:
+        self.library.timeouts.append(timeout)
+        return list(self.library.pending.pop(0)) if self.library.pending else []
+
+    def error(self) -> str:
+        return "device gone"
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class FakeHid:
+    def __init__(self) -> None:
+        self.entries = [
+            {"path": b"\\\\?\\HID#VID_1A86&PID_FE07&MI_01#keys", "usage_page": 0x01},
+            {"path": b"\\\\?\\HID#VID_1A86&PID_FE07&MI_00#bar", "usage_page": 0xFF00},
+        ]
+        self.pending: list[bytes] = []
+        self.timeouts: list[int] = []
+        self.writable = True
+        self.handles: list[FakeHandle] = []
+
+    def enumerate(self, vendor: int, product: int) -> list[dict]:
+        assert (vendor, product) == (0x1A86, 0xFE07)
+        return self.entries
+
+    def device(self) -> FakeHandle:
+        handle = FakeHandle(self)
+        self.handles.append(handle)
+        return handle
+
+
+def test_windows_ports_find_only_the_vendor_interface():
+    ports = HidapiPorts(FakeHid())
+    assert ports.candidates() == ["\\\\?\\HID#VID_1A86&PID_FE07&MI_00#bar"]
+
+
+def test_windows_device_writes_reads_and_closes():
+    library = FakeHid()
+    ports = HidapiPorts(library)
+    device = ports.open(ports.candidates()[0])
+    handle = library.handles[-1]
+    assert handle.nonblocking
+    device.write(packets.report(packets.info(2)))
+    assert len(handle.written[0]) == 65
+    library.pending.append(reply(2))
+    assert device.read(0.25)[:2] == b"RB" and library.timeouts[-1] == 250
+    assert device.read(0) is None and library.timeouts[-1] == 0
+    library.writable = False
+    with pytest.raises(OSError):
+        device.write(packets.report(packets.info(3)))
+    device.close()
+    device.close()
+    assert handle.closed
+
+
+def test_windows_ports_refuse_an_unknown_path():
+    with pytest.raises(OSError):
+        HidapiPorts(FakeHid()).open("\\\\?\\HID#missing")
+
+
+async def test_transport_drives_a_windows_bar():
+    library = FakeHid()
+    bar = FakeBar()
+
+    class Handle(FakeHandle):
+        def write(self, data: bytes) -> int:
+            bar.write(bytes(data))
+            return len(data)
+
+        def read(self, size: int, timeout: int = 0) -> list[int]:
+            data = bar.read(timeout / 1000)
+            return list(data) if data else []
+
+    library.device = lambda: Handle(library)
+    transport = UsbTransport(ports=HidapiPorts(library), command_gap=0.0, frame_gap=0.0)
+    found = await transport.scan()
+    assert [light.address for light in found] == ["\\\\?\\HID#VID_1A86&PID_FE07&MI_00#bar"]
+    await transport.color(found[0].address, RED)
+    assert bar.actions() == [packets.READ_INFO, packets.SECTION_LED]
+    await transport.close()
+
+
+async def test_a_cancelled_write_keeps_the_bar_locked_until_it_finishes():
+    started = threading.Event()
+    release = threading.Event()
+
+    class Slow(FakeBar):
+        def write(self, report: bytes) -> None:
+            started.set()
+            release.wait(1)
+            super().write(report)
+
+    bar = Slow()
+    transport = UsbTransport(ports=FakePorts(bar), command_gap=0.0, frame_gap=0.0)
+    task = asyncio.create_task(transport.color(PATH, RED))
+    await asyncio.to_thread(started.wait, 1)
+    task.cancel()
+    await asyncio.sleep(0.01)
+    assert transport.bars[PATH].lock.locked()
+    release.set()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert not transport.bars[PATH].lock.locked() and len(bar.packets) == 1
+    await transport.close()
