@@ -1,6 +1,6 @@
 # Smart Lighting System
 
-Smart Lighting System runs every light in a home from one self-hosted app. It finds Wi-Fi light strips on the home network and USB light bars plugged into the computer it runs on, and drives them directly, with no vendor app and no cloud account. On top of plain control it adds effects streamed live to the lights, lights that follow the screen while a film or a game plays, saved looks, schedules and automations that other systems can trigger. The console works in any browser and installs on a phone as an app.
+Smart Lighting System runs every light in a home from one self-hosted app. It finds Wi-Fi light strips on the home network and USB light bars plugged into the computer it runs on, and drives them directly, with no vendor app and no cloud account. On top of plain control it adds effects streamed live to the lights, lights that follow the screen while a film or a game plays, saved looks, schedules and automations that other systems can trigger. The console works in any browser and installs on a phone as an app, and the desktop app for Ubuntu and Windows carries the whole system in one install, without Docker.
 
 ![Effects for the USB light bar](docs/screenshots/light-effects.png)
 
@@ -10,7 +10,7 @@ Smart Lighting System runs every light in a home from one self-hosted app. It fi
 - **Segments** - a color for each part of a strip, painted by hand or filled with gradients and rainbows.
 - **Effects** - eighteen animations rendered by the server and streamed to the lights in real time, from rainbow, aurora and candle to a sunrise alarm and a focus timer.
 - **Scenes and music** - the built-in scenes and the music mode of the Wi-Fi strips.
-- **Screen sync** - the lights follow the colors on the screen while a film or a game plays, fed by a small desktop agent or a screen shared from the browser.
+- **Screen sync** - the lights follow the colors on the screen while a film or a game plays, fed by a small desktop agent, a screen shared from the browser or the desktop app.
 - **Looks** - what a light shows, saved and brought back with one tap.
 - **Schedules** - any action at a time of day on chosen weekdays, such as a sunrise on weekday mornings.
 - **Automations** - a secret URL per rule that a build server, a doorbell or a script calls to flash or change the lights.
@@ -34,7 +34,9 @@ Smart Lighting System runs every light in a home from one self-hosted app. It fi
 
 ## Get started
 
-The service runs in Docker on a Linux computer on the same network as the lights:
+On a computer of its own, the desktop app is the quickest start: the .deb on Ubuntu or the setup program on Windows, with nothing to configure. [Desktop app](docs/desktop.md) covers installing it and moving over from the server.
+
+To serve the whole home, phones included, the service runs in Docker on a Linux computer on the same network as the lights:
 
 ```
 cd deploy/server
@@ -46,6 +48,7 @@ Set a console password and a session key in .env first, then open http://<comput
 
 ## Documentation
 
+- [Desktop app](docs/desktop.md) - installing the app on Ubuntu and Windows, running it in the background and moving over from the server.
 - [Installation](docs/installation.md) - running the service, opening it on a phone, and preparing Wi-Fi lights and the USB light bar.
 - [Features](docs/features.md) - effects, screen sync, looks, schedules and automations in detail.
 - [Configuration](docs/configuration.md) - every setting in .env.
@@ -53,3 +56,4 @@ Set a console password and a session key in .env first, then open http://<comput
 - [Development](docs/development.md) - repository layout and checks.
 - [Screen agent](apps/screen-agent/README.md) - the desktop program that feeds screen sync.
 - [Console](apps/console/README.md) - the web console.
+- [Desktop shell](apps/desktop/README.md) - the Electron shell of the desktop app.

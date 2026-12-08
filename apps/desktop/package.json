@@ -1,0 +1,33 @@
+{
+  "name": "smart-lighting-system",
+  "productName": "Smart Lighting System",
+  "desktopName": "smart-lighting-system.desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop app of Smart Lighting System that controls the lights of this home without a server",
+  "homepage": "https://github.com/Shavkatjon-O/Smart-Lighting-System",
+  "author": {
+    "name": "Shavkatjon-O",
+    "email": "153182519+Shavkatjon-O@users.noreply.github.com"
+  },
+  "type": "module",
+  "main": "out/main.js",
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "tsc -p . && electron .",
+    "lint": "eslint --max-warnings 0",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "tsc -p . && node --test \"out/**/*.test.js\"",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "24.19.2",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

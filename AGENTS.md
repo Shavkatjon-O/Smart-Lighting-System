@@ -19,6 +19,20 @@ docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e UV_PROJECT_ENVIRONMENT=/tmp
 docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e COREPACK_HOME=/tmp/corepack -e PATH=/tmp/bin:/usr/local/bin:/usr/bin:/bin -v $PWD/apps/console:/app -w /app node:24 sh -c "mkdir -p /tmp/bin && corepack enable --install-directory /tmp/bin && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm build"
 ```
 
+Check the desktop shell the same way:
+
+```
+docker run --rm -u $(id -u):$(id -g) -e CI=true -e HOME=/tmp -e COREPACK_HOME=/tmp/corepack -e PATH=/tmp/bin:/usr/local/bin:/usr/bin:/bin -e ELECTRON_SKIP_BINARY_DOWNLOAD=1 -v $PWD/apps/desktop:/app -w /app node:24 sh -c "mkdir -p /tmp/bin && corepack enable --install-directory /tmp/bin && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test"
+```
+
+Build the desktop app's .deb from the repository root; the service step needs the full uv image, because PyInstaller needs objdump, and the Windows installer builds only on Windows, as the desktop workflow does:
+
+```
+docker run --rm -u $(id -u):$(id -g) -e CI=true -e HOME=/tmp -e COREPACK_HOME=/tmp/corepack -e PATH=/tmp/bin:/usr/local/bin:/usr/bin:/bin -v $PWD:/repo -w /repo node:24 sh -c "mkdir -p /tmp/bin && corepack enable --install-directory /tmp/bin && scripts/build-desktop.sh console"
+docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e UV_CACHE_DIR=/tmp/uv-cache -v $PWD:/repo -w /repo ghcr.io/astral-sh/uv:python3.13-bookworm scripts/build-desktop.sh service check
+docker run --rm -u $(id -u):$(id -g) -e CI=true -e HOME=/tmp -e COREPACK_HOME=/tmp/corepack -e PATH=/tmp/bin:/usr/local/bin:/usr/bin:/bin -v $PWD:/repo -w /repo node:24 sh -c "mkdir -p /tmp/bin && corepack enable --install-directory /tmp/bin && scripts/build-desktop.sh package"
+```
+
 Write the OpenAPI document after changing a route or schema, because the console is built against it:
 
 ```
@@ -43,3 +57,6 @@ alembic revision --autogenerate -m "<message>"
 - Keep every USB packet within one 64-byte report, because the light bar ignores a packet split over two reports.
 - Stop a running effect before any other action on that light, and send the real-time mode off when it stops, because frames keep overriding every other command while the mode is on.
 - Keep the routers thin: routers call services, services own the session and the transaction, and the controller in app/runtime owns every live light and effect task.
+- Keep the desktop app a shell around the console's build and the frozen service, and never copy console or service code into apps/desktop, because the app must look and work exactly like the console and gain every feature with it.
+- Freeze the service only with scripts/build-desktop.sh and run its check step after any change to the service's dependencies, because PyInstaller sees only static imports and misses modules loaded by name, such as the SQLite driver.
+- Reach the light bar only through the device ports in light_adapters/robobloq and do every read and write of one bar inside its lock, because hidapi on Windows is not safe for a read and a write on one device at the same time.

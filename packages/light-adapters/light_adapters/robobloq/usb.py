@@ -1,38 +1,56 @@
 import asyncio
-import glob
-import os
-import stat
 import time
 from collections.abc import Callable, Iterable, Sequence
 from contextlib import suppress
-from pathlib import Path
 
 from light_adapters.models import Color, DiscoveredLight, LightState, kelvin_to_rgb
 from light_adapters.robobloq import packets
 from light_adapters.robobloq.catalog import MODEL
+from light_adapters.robobloq.ports import Device, Ports, system_ports
 
-VENDOR_ID = 0x1A86
-PRODUCT_ID = 0xFE07
-VENDOR_PAGE = bytes([0x06, 0x00, 0xFF])
 DEFAULT_LOOK = [kelvin_to_rgb(2700)]
+DRAIN_LIMIT = 128
 
 Builder = Callable[["Bar"], list[bytes]]
 
 
 class Bar:
-    def __init__(self, path: str, descriptor: int) -> None:
+    def __init__(self, path: str, device: Device) -> None:
         self.path = path
-        self.descriptor = descriptor
+        self.device = device
         self.lock = asyncio.Lock()
         self.counter = packets.Counter()
-        self.waiters: dict[int, list[asyncio.Future]] = {}
         self.last_sent = 0.0
         self.writes = 0
         self.leds = 0
         self.on = True
         self.look: list[Color] | None = None
         self.closed = False
+        self.released = False
         self.revert: asyncio.Task | None = None
+
+
+def exchange(device: Device, packet: bytes, timeout: float) -> bytes | None:
+    for _ in range(DRAIN_LIMIT):
+        if device.read(0) is None:
+            break
+    device.write(packets.report(packet))
+    deadline = time.monotonic() + timeout
+    while (left := deadline - time.monotonic()) > 0:
+        data = device.read(left)
+        if data and data[:2] == b"RB" and len(data) > 4 and data[4] == packet[4]:
+            return bytes(data)
+    return None
+
+
+async def blocking[T](call: Callable[..., T], *args: object) -> T:
+    job = asyncio.ensure_future(asyncio.to_thread(call, *args))
+    try:
+        return await asyncio.shield(job)
+    except asyncio.CancelledError:
+        with suppress(Exception):
+            await job
+        raise
 
 
 class UsbTransport:
@@ -43,9 +61,9 @@ class UsbTransport:
         command_gap: float = 0.01,
         frame_gap: float = 0.003,
         revert_delay: float = 0.15,
+        ports: Ports | None = None,
     ) -> None:
-        self.patterns = [pattern for pattern in devices if pattern]
-        self.sysfs = Path(sysfs)
+        self.ports = ports or system_ports(devices, sysfs)
         self.command_gap = command_gap
         self.frame_gap = frame_gap
         self.revert_delay = revert_delay
@@ -58,45 +76,14 @@ class UsbTransport:
         for bar in list(self.bars.values()):
             self.discard(bar)
 
-    def matches(self, path: str) -> bool:
-        try:
-            info = os.stat(path)
-        except OSError:
-            return False
-        if not stat.S_ISCHR(info.st_mode):
-            return False
-        node = self.sysfs / "dev" / "char" / f"{os.major(info.st_rdev)}:{os.minor(info.st_rdev)}" / "device"
-        try:
-            uevent = (node / "uevent").read_text()
-            descriptor = (node / "report_descriptor").read_bytes()
-        except OSError:
-            return False
-        return f"HID_ID=0003:{VENDOR_ID:08X}:{PRODUCT_ID:08X}" in uevent and descriptor.startswith(VENDOR_PAGE)
-
     def candidates(self) -> list[str]:
-        seen: set[int] = set()
-        paths: list[str] = []
-        for pattern in self.patterns:
-            for path in sorted(glob.glob(pattern)):
-                try:
-                    device = os.stat(path).st_rdev
-                except OSError:
-                    continue
-                if device in seen or not self.matches(path):
-                    continue
-                seen.add(device)
-                paths.append(path)
-        return paths
-
-    def connect(self, path: str) -> int:
-        return os.open(path, os.O_RDWR | os.O_NONBLOCK | os.O_CLOEXEC)
+        return self.ports.candidates()
 
     def bar(self, path: str) -> Bar:
         existing = self.bars.get(path)
         if existing is not None and not existing.closed:
             return existing
-        bar = Bar(path, self.connect(path))
-        asyncio.get_running_loop().add_reader(bar.descriptor, self.readable, bar)
+        bar = Bar(path, self.ports.open(path))
         self.bars[path] = bar
         return bar
 
@@ -106,40 +93,22 @@ class UsbTransport:
         bar.closed = True
         if self.bars.get(bar.path) is bar:
             del self.bars[bar.path]
-        with suppress(Exception):
-            asyncio.get_running_loop().remove_reader(bar.descriptor)
         if not bar.lock.locked():
             self.release(bar)
-        for waiters in bar.waiters.values():
-            for waiter in waiters:
-                if not waiter.done():
-                    waiter.set_result(None)
-        bar.waiters.clear()
         if bar.revert is not None and bar.revert is not asyncio.current_task():
             bar.revert.cancel()
 
     def release(self, bar: Bar) -> None:
-        if bar.descriptor < 0:
+        if bar.released:
             return
+        bar.released = True
         with suppress(OSError):
-            os.close(bar.descriptor)
-        bar.descriptor = -1
+            bar.device.close()
 
-    def readable(self, bar: Bar) -> None:
-        while not bar.closed:
-            try:
-                data = os.read(bar.descriptor, packets.REPORT_SIZE)
-            except BlockingIOError:
-                return
-            except OSError:
-                self.discard(bar)
-                return
-            if not data:
-                return
-            if data[:2] == b"RB" and len(data) > 4:
-                for waiter in bar.waiters.pop(data[4], []):
-                    if not waiter.done():
-                        waiter.set_result(bytes(data))
+    async def pace(self, bar: Bar, gap: float) -> None:
+        wait = bar.last_sent + gap - time.monotonic()
+        if wait > 0:
+            await asyncio.sleep(wait)
 
     async def send(self, address: str, build: Builder, frame: bool = False) -> Bar:
         bar = self.bar(address)
@@ -149,10 +118,8 @@ class UsbTransport:
                 for packet in build(bar):
                     if bar.closed:
                         raise OSError(f"{address} is gone")
-                    wait = bar.last_sent + gap - time.monotonic()
-                    if wait > 0:
-                        await asyncio.sleep(wait)
-                    await asyncio.to_thread(os.write, bar.descriptor, packets.report(packet))
+                    await self.pace(bar, gap)
+                    await blocking(bar.device.write, packets.report(packet))
                     bar.last_sent = time.monotonic()
                     bar.writes += 1
             except OSError:
@@ -165,17 +132,19 @@ class UsbTransport:
 
     async def query(self, address: str, timeout: float = 1.0) -> packets.DeviceInfo | None:
         bar = self.bar(address)
-        waiter = asyncio.get_running_loop().create_future()
-        bar.waiters.setdefault(packets.READ_INFO, []).append(waiter)
-        try:
-            await self.send(address, lambda target: [packets.info(target.counter.next())])
-            reply = await asyncio.wait_for(waiter, timeout)
-        except TimeoutError:
-            return None
-        finally:
-            waiters = bar.waiters.get(packets.READ_INFO, [])
-            if waiter in waiters:
-                waiters.remove(waiter)
+        async with bar.lock:
+            try:
+                if bar.closed:
+                    raise OSError(f"{address} is gone")
+                await self.pace(bar, self.command_gap)
+                reply = await blocking(exchange, bar.device, packets.info(bar.counter.next()), timeout)
+                bar.last_sent = time.monotonic()
+            except OSError:
+                self.discard(bar)
+                raise
+            finally:
+                if bar.closed:
+                    self.release(bar)
         details = packets.parse_info(reply) if reply else None
         if details is not None and 0 < details.leds < packets.TO_END:
             bar.leds = details.leds
@@ -183,7 +152,7 @@ class UsbTransport:
 
     async def scan(self, timeout: float = 3.0, targets: Iterable[str] = ()) -> list[DiscoveredLight]:
         found: list[DiscoveredLight] = []
-        for path in self.candidates():
+        for path in await asyncio.to_thread(self.candidates):
             try:
                 details = await self.query(path, min(timeout, 1.0))
             except OSError:

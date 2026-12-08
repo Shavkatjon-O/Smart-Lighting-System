@@ -1,7 +1,18 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-SKIP_DIRS = {".git", "node_modules", ".next", "out", ".venv", "__pycache__", ".ruff_cache", ".pytest_cache", "data"}
+SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    ".next",
+    "out",
+    "dist",
+    ".venv",
+    "__pycache__",
+    ".ruff_cache",
+    ".pytest_cache",
+    "data",
+}
 SKIP_FILES = {"uv.lock", "pnpm-lock.yaml"}
 SUFFIXES = {".py", ".ts", ".tsx", ".js", ".mjs", ".css", ".md", ".json", ".yml", ".yaml", ".toml", ".sh", ".ini"}
 

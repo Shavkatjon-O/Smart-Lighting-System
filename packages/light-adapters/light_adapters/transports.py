@@ -5,9 +5,11 @@ from light_adapters.govee import LanTransport
 from light_adapters.models import Color, DiscoveredLight, LightState
 from light_adapters.robobloq import UsbTransport
 
+USB_PREFIXES = ("/", "\\\\")
+
 
 def is_usb(address: str) -> bool:
-    return address.startswith("/")
+    return address.startswith(USB_PREFIXES)
 
 
 class Transports:
