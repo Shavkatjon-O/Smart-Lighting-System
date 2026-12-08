@@ -121,3 +121,11 @@ def test_stop_returns_to_the_look_before_the_effect(signed_in, fake, light):
     state = signed_in.post(f"/api/lights/{light['id']}/stop").json()["state"]
     assert state["mode"] == "color" and state["color"] == "#224466"
     assert fake.commands("realtime")[-1] is False
+
+
+def test_an_effect_arms_real_time_mode_once(signed_in, fake, light):
+    act(signed_in, light["id"], {"kind": "effect", "effect": "rainbow"})
+    time.sleep(0.6)
+    assert fake.commands("realtime").count(True) == 1
+    assert len(fake.commands("frame")) > 3
+    signed_in.post(f"/api/lights/{light['id']}/stop")

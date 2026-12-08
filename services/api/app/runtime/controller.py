@@ -100,12 +100,16 @@ class Controller:
 
     def put(self, runtime: LightRuntime) -> LightRuntime:
         existing = self.lights.get(runtime.id)
-        if existing is not None:
-            runtime.task = existing.task
-            runtime.online = existing.online or runtime.online
-            runtime.last_seen = existing.last_seen
-        self.lights[runtime.id] = runtime
-        return runtime
+        if existing is None:
+            self.lights[runtime.id] = runtime
+            return runtime
+        existing.device_id = runtime.device_id
+        existing.model = runtime.model
+        existing.address = runtime.address or existing.address
+        existing.segments = runtime.segments
+        existing.capabilities = runtime.capabilities
+        existing.online = existing.online or runtime.online
+        return existing
 
     async def remove(self, light_id: int) -> None:
         runtime = self.lights.pop(light_id, None)
@@ -265,7 +269,7 @@ class Controller:
         period = 1 / self.fps if realtime else 0.25
         duration = effect.duration(params)
         started = time.monotonic()
-        armed = 0.0
+        armed = False
         last: list[Color] = []
         while True:
             now = time.monotonic()
@@ -277,9 +281,9 @@ class Controller:
                 frame = effect.render(elapsed, count, params)
                 last = frame
                 if realtime:
-                    if now - armed > 10:
+                    if not armed:
                         await self.transport.realtime(address, True)
-                        armed = now
+                        armed = True
                     await self.transport.frame(address, frame)
                 else:
                     await self.transport.color(address, mean(frame), frame=True)
@@ -401,6 +405,8 @@ class Controller:
     async def refresh(self, runtime: LightRuntime) -> bool:
         if not runtime.address:
             return False
+        if self.streaming(runtime):
+            return runtime.online
         status = await self.transport.status(runtime.address)
         was_online = runtime.online
         before = copy.deepcopy(runtime.state)
@@ -422,6 +428,11 @@ class Controller:
         if was_online != runtime.online or before != runtime.state:
             await self.changed(runtime)
         return runtime.online
+
+    @staticmethod
+    def streaming(runtime: LightRuntime) -> bool:
+        running = runtime.task is not None and not runtime.task.done()
+        return running or runtime.state.get("mode") == "sync"
 
     async def shutdown(self) -> None:
         for runtime in list(self.lights.values()):

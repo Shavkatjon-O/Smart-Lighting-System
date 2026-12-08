@@ -20,7 +20,7 @@ from light_adapters import Color
 log = logging.getLogger("lighting.sync")
 
 IDLE = 3.0
-REARM = 10.0
+REARM = 30.0
 PREVIEW = 0.1
 CAPTURE_WIDTH = 64
 CUT = 0.12
@@ -68,7 +68,7 @@ class Drive:
     snapshot: dict
     current: list[imaging.Rgb]
     target: list[imaging.Rgb]
-    armed: float = 0.0
+    pushed: float = 0.0
     sent: list[tuple[int, int, int]] | None = None
 
 
@@ -311,9 +311,9 @@ class ScreenSync:
             await self.hub.publish({"type": "sync_frame", "colors": frames})
 
     async def push(self, drive: Drive, address: str, colors: list[Color], now: float) -> None:
-        if now - drive.armed > REARM:
-            drive.armed = now
+        if now - drive.pushed > REARM:
             await self.controller.transport.realtime(address, True)
+        drive.pushed = now
         await self.controller.transport.frame(address, colors)
 
     async def take_over(self, source: Source) -> bool:
@@ -338,7 +338,7 @@ class ScreenSync:
                 snapshot=snapshot,
                 current=[black] * count,
                 target=[black] * count,
-                armed=time.monotonic(),
+                pushed=time.monotonic(),
             )
             joined = True
         if joined:

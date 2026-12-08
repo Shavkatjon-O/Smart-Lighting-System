@@ -148,3 +148,43 @@ def test_settings_are_validated_and_kept(signed_in, light):
     saved = signed_in.put("/api/sync/settings", json=good).json()["settings"]
     assert saved["smoothing"] == 300 and saved["lights"][0]["frame"]["top"] == 7
     assert signed_in.get("/api/sync").json()["settings"] == saved
+
+
+def test_discovery_during_sync_keeps_the_light_in_sync(signed_in, fake, light):
+    signed_in.post("/api/sync/start")
+    with source(signed_in) as socket:
+        socket.receive_json()
+        wait(signed_in, lambda item: item["running"], socket)
+        signed_in.post("/api/lights/scan")
+        for _ in range(5):
+            socket.send_bytes(RED)
+            time.sleep(0.05)
+        assert signed_in.get(f"/api/lights/{light['id']}").json()["state"]["mode"] == "sync"
+        assert signed_in.get("/api/sync").json()["lights"] == [light["id"]]
+        signed_in.post("/api/sync/stop")
+    assert signed_in.get(f"/api/lights/{light['id']}").json()["state"]["mode"] == "white"
+
+
+def test_a_steady_stream_arms_real_time_mode_once(signed_in, fake, light, monkeypatch):
+    monkeypatch.setattr("app.runtime.sync.REARM", 0.3)
+    signed_in.post("/api/sync/start")
+    with source(signed_in) as socket:
+        socket.receive_json()
+        wait(signed_in, lambda item: item["running"], socket)
+        deadline = time.monotonic() + 1.5
+        while time.monotonic() < deadline:
+            socket.send_bytes(RED)
+            time.sleep(0.05)
+        assert fake.commands("realtime").count(True) == 1
+        signed_in.post("/api/sync/stop")
+
+
+def test_status_is_not_polled_while_streaming(signed_in, fake, light):
+    signed_in.post("/api/sync/start")
+    with source(signed_in) as socket:
+        socket.receive_json()
+        wait(signed_in, lambda item: item["running"], socket)
+        before = len(fake.commands("devStatus"))
+        assert signed_in.post(f"/api/lights/{light['id']}/refresh").status_code == 200
+        assert len(fake.commands("devStatus")) == before
+        signed_in.post("/api/sync/stop")
