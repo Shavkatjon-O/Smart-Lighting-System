@@ -1,4 +1,4 @@
-export type LightMode = "unknown" | "color" | "white" | "segments" | "effect" | "scene" | "music"
+export type LightMode = "unknown" | "color" | "white" | "segments" | "effect" | "scene" | "music" | "sync"
 
 export interface Capabilities {
   power: boolean
@@ -30,6 +30,10 @@ export interface MusicState {
   sensitivity: number
 }
 
+export interface LightSyncState {
+  source: string
+}
+
 export interface LightState {
   on: boolean
   brightness: number
@@ -40,6 +44,7 @@ export interface LightState {
   effect: EffectState | null
   scene: SceneState | null
   music: MusicState | null
+  sync?: LightSyncState | null
 }
 
 export interface Light {
@@ -245,7 +250,61 @@ export interface HookAccepted {
   variant: string | null
 }
 
-export interface LiveMessage {
+export type SyncLayout = "columns" | "frame" | "average"
+
+export type SyncEdge = "full" | "top" | "bottom"
+
+export interface SyncFrameCounts {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+export interface SyncLightSettings {
+  light_id: number
+  layout: SyncLayout
+  edge: SyncEdge
+  depth: number
+  reverse: boolean
+  frame: SyncFrameCounts | null
+}
+
+export interface SyncSettings {
+  lights: SyncLightSettings[]
+  smoothing: number
+  saturation: number
+  brightness: number | null
+  black_bars: boolean
+  fps: number
+}
+
+export interface ScreenSize {
+  width: number
+  height: number
+}
+
+export interface SyncSource {
+  id: string
+  name: string
+  kind: "agent" | "browser"
+  width: number
+  height: number
+  fps: number
+  since: number
+  screen: ScreenSize | null
+}
+
+export interface SyncView {
+  enabled: boolean
+  running: boolean
+  settings: SyncSettings
+  source: SyncSource | null
+  sources: SyncSource[]
+  lights: number[]
+}
+
+export interface LightLiveMessage {
   type: "light"
   id: number
   online: boolean
@@ -253,3 +312,14 @@ export interface LiveMessage {
   state: LightState
   running: boolean
 }
+
+export interface SyncLiveMessage extends SyncView {
+  type: "sync"
+}
+
+export interface SyncFrameMessage {
+  type: "sync_frame"
+  colors: Record<string, string[]>
+}
+
+export type LiveMessage = LightLiveMessage | SyncLiveMessage | SyncFrameMessage

@@ -5,11 +5,13 @@ import { toast } from "sonner"
 
 import { api, errorMessage, failedResults, isAbort, isUnauthorized } from "@/lib/api"
 import { resample } from "@/lib/color"
+import { applySyncFrame, applySyncMessage, reloadSyncIfLoaded } from "@/lib/sync"
 import type {
   Action,
   Automation,
   EffectInfo,
   Light,
+  LightLiveMessage,
   LightState,
   LiveMessage,
   Look,
@@ -97,7 +99,7 @@ export async function loadLights(signal?: AbortSignal) {
 function predict(light: Light, action: Action): LightState {
   const state = { ...light.state }
   const brightness = "brightness" in action && typeof action.brightness === "number" ? action.brightness : null
-  const clear = { color: null, kelvin: null, segments: null, effect: null, scene: null, music: null }
+  const clear = { color: null, kelvin: null, segments: null, effect: null, scene: null, music: null, sync: null }
   switch (action.kind) {
     case "power":
       return { ...state, on: action.on }
@@ -250,7 +252,7 @@ function liveUrl(): string {
   return `${scheme}://${window.location.host}/api/live`
 }
 
-function merge(message: LiveMessage) {
+function merge(message: LightLiveMessage) {
   const busy = (pending.get(message.id) ?? 0) > 0
   const exists = snapshot.lights.some((light) => light.id === message.id)
   if (!exists) {
@@ -292,11 +294,14 @@ function connect() {
     attempt = 0
     emit({ live: "open" })
     void loadLights()
+    reloadSyncIfLoaded()
   }
   opened.onmessage = (event) => {
     try {
       const message = JSON.parse(String(event.data)) as LiveMessage
       if (message.type === "light") merge(message)
+      else if (message.type === "sync") applySyncMessage(message)
+      else if (message.type === "sync_frame") applySyncFrame(message)
     } catch {}
   }
   opened.onclose = (event) => {

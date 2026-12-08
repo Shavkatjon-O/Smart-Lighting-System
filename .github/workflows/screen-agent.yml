@@ -1,0 +1,45 @@
+name: screen-agent
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/screen-agent/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/screen-agent.yml"
+  pull_request:
+    paths:
+      - "apps/screen-agent/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/screen-agent.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screen-agent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/screen-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install the workspace
+        working-directory: .
+        run: uv sync --frozen --all-packages
+      - name: Lint
+        run: uv run --frozen ruff check .
+      - name: Check formatting
+        run: uv run --frozen ruff format --check .
+      - name: Test
+        run: uv run --frozen pytest -q

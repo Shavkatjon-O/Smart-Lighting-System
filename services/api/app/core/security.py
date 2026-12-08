@@ -17,9 +17,9 @@ def password_matches(settings: Settings, password: str) -> bool:
     return hmac.compare_digest(expected.encode(), password.encode())
 
 
-def issue(settings: Settings) -> str:
+def issue(settings: Settings, days: int | None = None) -> str:
     now = int(time.time())
-    payload = {"sub": "owner", "iat": now, "exp": now + settings.session_days * 86400}
+    payload = {"sub": "owner", "iat": now, "exp": now + (days or settings.session_days) * 86400}
     return jwt.encode(payload, signing_key(settings), algorithm=ALGORITHM)
 
 

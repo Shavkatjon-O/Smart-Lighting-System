@@ -30,9 +30,10 @@ def to_runtime(light: Light) -> LightRuntime:
     )
     if state:
         runtime.state.update(state)
-        if runtime.state.get("mode") == "effect":
+        if runtime.state.get("mode") in ("effect", "sync"):
             runtime.state["mode"] = "unknown"
             runtime.state["effect"] = None
+            runtime.state["sync"] = None
     return runtime
 
 

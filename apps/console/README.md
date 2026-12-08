@@ -1,6 +1,6 @@
 # Console
 
-The web console of Smart Lighting System: the lights with their live state, a page per light for color, white, segments, effects, scenes, music and settings, and pages for looks, schedules, automations and settings. It is a Next.js 16 static export with React 19, Tailwind v4 and shadcn/ui, installs on a phone as a standalone app and follows the system light or dark theme. The service image builds it and serves it beside the API on one port. See the root README for the product.
+The web console of Smart Lighting System: the lights with their live state, a page per light for color, white, segments, effects, scenes, music and settings, and pages for looks, screen sync, schedules, automations and settings. Screen sync takes its picture from the screen agent in apps/screen-agent or from a screen shared in the browser; browsers share a screen only on a secure page, so sharing from the console works over HTTPS or on localhost. It is a Next.js 16 static export with React 19, Tailwind v4 and shadcn/ui, installs on a phone as a standalone app and follows the system light or dark theme. The service image builds it and serves it beside the API on one port. See the root README for the product.
 
 ## Run
 
@@ -33,6 +33,8 @@ docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e COREPACK_HOME=/tmp/corepack
 | components/shell | The app shell: sidebar and tab bar, page header, sign-in gate, live banner and shared primitives; a new page adds its entry to navigation.ts |
 | components/controls | Color wheel, sliders, color fields and the animated effect preview |
 | components/actions | The action builder and target picker shared by looks, schedules and automations |
-| components/lights, home, light, looks, schedules, automations, settings | Components per screen |
+| components/lights, home, light, looks, sync, schedules, automations, settings | Components per screen |
 | lib | API client and types, stores with optimistic updates and the live websocket, color math, effect renderers and formatting |
+| lib/sync.ts, lib/sync-settings.ts | The screen sync store with its live previews, and the per-light layout rules and checks |
+| lib/share.ts, lib/share-link.ts, lib/share-capture.ts, lib/share-worker.ts | Browser screen sharing: the share session, the source socket, the downscale and frame packing, and the worker that reads frames in the background |
 | public | Manifest and icons |

@@ -7,6 +7,7 @@ from app.core.config import Settings
 from app.core.database import Database
 from app.runtime.controller import Controller
 from app.runtime.hub import LiveHub
+from app.runtime.sync import ScreenSync
 from light_adapters.govee import LanTransport
 
 
@@ -17,6 +18,7 @@ class Runtime:
     transport: LanTransport
     hub: LiveHub
     controller: Controller
+    sync: ScreenSync
     scan_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     tasks: set[asyncio.Task] = field(default_factory=set)
 

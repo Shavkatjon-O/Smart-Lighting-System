@@ -16,6 +16,14 @@ Smart Lighting System is a self-hosted controller for Wi-Fi smart lights on a ho
 
 Eighteen effects rendered on the server and streamed to the strip at 20 frames per second: rainbow, color cycle, gradient, aurora, ocean, lava, candle, fire, breathe, twinkle, scanner, meteor, chase, heartbeat, police, strobe, a sunrise alarm that wakes from darkness to daylight over a set number of minutes, and a focus timer that fills the strip as time passes and blinks when the time is up. Every effect has its own parameters, such as colors, speed and duration.
 
+### Screen sync
+
+The strip follows what is on the screen while a film or a game plays, like an ambient backlight. A capture source sends a tiny live image of the screen, about 64 pixels wide, to the service over a WebSocket; the service maps screen regions to the strip's segments, averages them in linear light, raises the saturation a little, skips letterbox and pillarbox bars, smooths the result over time with a faster response on scene cuts, and streams real-time frames to the lights.
+
+- Sources: the screen agent in apps/screen-agent, which runs on a Linux desktop and captures through the screen sharing portal and PipeWire on Wayland or directly on X11, and the console's Share this screen button, which works in any desktop browser.
+- Layouts per light: columns for a strip running along the back of a desk or under the screen, a frame for a strip around the back of the screen, or one average color.
+- A light that gets an explicit command while syncing leaves the sync until it is started again, and a flash alert plays over the sync and lets it continue. When the source stops sending, the lights return to what they showed before.
+
 ### Looks, schedules and automations
 
 - Looks save a light's state, such as a color, a segment pattern, an effect with its parameters or a scene, and apply it in one tap.
@@ -101,7 +109,8 @@ apps/console/README.md has the console's commands. scripts/export-openapi.sh wri
 
 ```
 apps/console              web console, Next.js static export
-services/api              FastAPI service: lights, effects, looks, schedules, automations, scenes
+apps/screen-agent         desktop agent that streams the screen for screen sync
+services/api              FastAPI service: lights, effects, looks, schedules, automations, scenes, screen sync
 services/api/migrations   Alembic migrations
 packages/light-adapters   LAN protocol, packet builders and model catalog
 deploy/server             compose file and environment example

@@ -19,9 +19,12 @@ from app.modules.lights.routers import router as lights_router
 from app.modules.looks.routers import router as looks_router
 from app.modules.scenes.routers import router as scenes_router
 from app.modules.schedules.routers import router as schedules_router
+from app.modules.sync import services as sync_services
+from app.modules.sync.routers import router as sync_router
 from app.runtime.context import Runtime
 from app.runtime.controller import Controller, Unreachable, Unsupported
 from app.runtime.hub import LiveHub
+from app.runtime.sync import ScreenSync
 from app.workers import loops
 from light_adapters.govee import LanTransport
 
@@ -48,7 +51,14 @@ def build_runtime(settings: Settings, transport: LanTransport | None = None) -> 
     )
     hub = LiveHub()
     controller = Controller(transport, hub)
-    runtime = Runtime(settings=settings, database=database, transport=transport, hub=hub, controller=controller)
+
+    async def save(enabled: bool, values: object) -> None:
+        await sync_services.save(database, enabled, values)
+
+    sync = ScreenSync(controller, hub, save)
+    runtime = Runtime(
+        settings=settings, database=database, transport=transport, hub=hub, controller=controller, sync=sync
+    )
 
     async def persist(live: object) -> None:
         await lights.persist_state(runtime, live)
@@ -72,6 +82,7 @@ def create_app(
                 Path(path).parent.mkdir(parents=True, exist_ok=True)
         await runtime.transport.start()
         await lights.hydrate(runtime)
+        runtime.sync.load(*await sync_services.load(runtime.database))
         tasks = loops.start(runtime) if workers else []
         log.info("lighting service ready with %s lights", len(runtime.controller.lights))
         try:
@@ -82,6 +93,7 @@ def create_app(
             for task in tasks + list(runtime.tasks):
                 with suppress(asyncio.CancelledError, Exception):
                     await task
+            await runtime.sync.shutdown()
             await runtime.controller.shutdown()
             await runtime.transport.close()
             await runtime.database.dispose()
@@ -110,6 +122,7 @@ def create_app(
         automations_router,
         hooks_router,
         scenes_router,
+        sync_router,
     ):
         application.include_router(router)
 

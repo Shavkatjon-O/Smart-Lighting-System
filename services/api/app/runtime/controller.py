@@ -53,6 +53,7 @@ def blank_state() -> dict:
         "effect": None,
         "scene": None,
         "music": None,
+        "sync": None,
     }
 
 
@@ -69,6 +70,7 @@ class LightRuntime:
     task: asyncio.Task | None = None
     last_seen: float | None = None
     before: dict | None = None
+    paused: bool = False
 
 
 def mean(colors: list[Color]) -> Color:
@@ -98,12 +100,16 @@ class Controller:
 
     def put(self, runtime: LightRuntime) -> LightRuntime:
         existing = self.lights.get(runtime.id)
-        if existing is not None:
-            runtime.task = existing.task
-            runtime.online = existing.online or runtime.online
-            runtime.last_seen = existing.last_seen
-        self.lights[runtime.id] = runtime
-        return runtime
+        if existing is None:
+            self.lights[runtime.id] = runtime
+            return runtime
+        existing.device_id = runtime.device_id
+        existing.model = runtime.model
+        existing.address = runtime.address or existing.address
+        existing.segments = runtime.segments
+        existing.capabilities = runtime.capabilities
+        existing.online = existing.online or runtime.online
+        return existing
 
     async def remove(self, light_id: int) -> None:
         runtime = self.lights.pop(light_id, None)
@@ -139,6 +145,9 @@ class Controller:
         runtime, address = self.reachable(light_id)
         state = runtime.state
         brightness = getattr(action, "brightness", None)
+        if state.get("mode") == "sync" and not isinstance(action, (BrightnessAction, FlashAction)):
+            await self.transport.realtime(address, False)
+            self.set_mode(state, "unknown")
         if isinstance(action, PowerAction):
             if not action.on:
                 await self.stop_effect(runtime)
@@ -201,7 +210,7 @@ class Controller:
     @staticmethod
     def set_mode(state: dict, mode: str, **values: object) -> None:
         state["mode"] = mode
-        for key in ("color", "kelvin", "segments", "effect", "scene", "music"):
+        for key in ("color", "kelvin", "segments", "effect", "scene", "music", "sync"):
             state[key] = values.get(key)
 
     async def paint(self, runtime: LightRuntime, address: str, colors: list[str]) -> None:
@@ -260,7 +269,7 @@ class Controller:
         period = 1 / self.fps if realtime else 0.25
         duration = effect.duration(params)
         started = time.monotonic()
-        armed = 0.0
+        armed = False
         last: list[Color] = []
         while True:
             now = time.monotonic()
@@ -272,9 +281,9 @@ class Controller:
                 frame = effect.render(elapsed, count, params)
                 last = frame
                 if realtime:
-                    if now - armed > 10:
+                    if not armed:
                         await self.transport.realtime(address, True)
-                        armed = now
+                        armed = True
                     await self.transport.frame(address, frame)
                 else:
                     await self.transport.color(address, mean(frame), frame=True)
@@ -287,25 +296,67 @@ class Controller:
         else:
             await self.apply(runtime.id, ColorAction(color=mean(last).hex()))
 
+    async def join_sync(self, runtime: LightRuntime, source: str, brightness: int | None) -> dict:
+        address = runtime.address
+        if not address:
+            raise Unreachable(f"light {runtime.id} has no network address yet")
+        snapshot = copy.deepcopy(runtime.state)
+        await self.stop_effect(runtime)
+        if not runtime.state.get("on"):
+            await self.transport.power(address, True)
+            runtime.state["on"] = True
+        if brightness is not None:
+            await self.transport.brightness(address, brightness)
+            runtime.state["brightness"] = brightness
+        await self.transport.realtime(address, True)
+        self.set_mode(runtime.state, "sync", sync={"source": source})
+        await self.changed(runtime)
+        return snapshot
+
+    async def leave_sync(self, runtime: LightRuntime, snapshot: dict | None) -> None:
+        if runtime.state.get("mode") != "sync":
+            return
+        if runtime.address:
+            await self.transport.realtime(runtime.address, False)
+        self.set_mode(runtime.state, "unknown")
+        if snapshot and snapshot.get("mode") not in ("sync", "unknown"):
+            await self.restore(runtime, snapshot)
+            return
+        if snapshot and not snapshot.get("on") and runtime.address:
+            await self.transport.power(runtime.address, False)
+            runtime.state["on"] = False
+        if snapshot and snapshot.get("brightness") and runtime.address and runtime.state.get("on"):
+            await self.transport.brightness(runtime.address, int(snapshot["brightness"]))
+            runtime.state["brightness"] = int(snapshot["brightness"])
+        await self.changed(runtime)
+
     async def flash(self, runtime: LightRuntime, action: FlashAction) -> None:
         address = runtime.address
         if not address:
             raise Unreachable(f"light {runtime.id} has no network address yet")
         snapshot = copy.deepcopy(runtime.state)
+        synced = snapshot.get("mode") == "sync"
         await self.stop_effect(runtime)
         color = Color.from_hex(action.color)
         half = action.period / 2
         if not snapshot.get("on"):
             await self.transport.power(address, True)
         if runtime.capabilities.realtime:
-            await self.transport.realtime(address, True)
-            count = max(runtime.segments, 1)
-            for _ in range(action.times):
-                await self.transport.frame(address, [color] * count)
-                await asyncio.sleep(half)
-                await self.transport.frame(address, [BLACK] * count)
-                await asyncio.sleep(half)
-            await self.transport.realtime(address, False)
+            runtime.paused = synced
+            try:
+                await self.transport.realtime(address, True)
+                count = max(runtime.segments, 1)
+                for _ in range(action.times):
+                    await self.transport.frame(address, [color] * count)
+                    await asyncio.sleep(half)
+                    await self.transport.frame(address, [BLACK] * count)
+                    await asyncio.sleep(half)
+                if not synced:
+                    await self.transport.realtime(address, False)
+            finally:
+                runtime.paused = False
+            if synced:
+                return
         else:
             for _ in range(action.times):
                 await self.transport.color(address, color)
@@ -354,6 +405,8 @@ class Controller:
     async def refresh(self, runtime: LightRuntime) -> bool:
         if not runtime.address:
             return False
+        if self.streaming(runtime):
+            return runtime.online
         status = await self.transport.status(runtime.address)
         was_online = runtime.online
         before = copy.deepcopy(runtime.state)
@@ -375,6 +428,11 @@ class Controller:
         if was_online != runtime.online or before != runtime.state:
             await self.changed(runtime)
         return runtime.online
+
+    @staticmethod
+    def streaming(runtime: LightRuntime) -> bool:
+        running = runtime.task is not None and not runtime.task.done()
+        return running or runtime.state.get("mode") == "sync"
 
     async def shutdown(self) -> None:
         for runtime in list(self.lights.values()):

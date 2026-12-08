@@ -1,4 +1,12 @@
-import { AlarmClockIcon, HouseIcon, PaletteIcon, SettingsIcon, WebhookIcon, type LucideIcon } from "lucide-react"
+import {
+  AlarmClockIcon,
+  HouseIcon,
+  MonitorIcon,
+  PaletteIcon,
+  SettingsIcon,
+  WebhookIcon,
+  type LucideIcon,
+} from "lucide-react"
 
 export interface NavItem {
   href: string
@@ -9,6 +17,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", icon: HouseIcon },
   { href: "/looks/", label: "Looks", icon: PaletteIcon },
+  { href: "/sync/", label: "Screen sync", icon: MonitorIcon },
   { href: "/schedules/", label: "Schedules", icon: AlarmClockIcon },
   { href: "/automations/", label: "Automations", icon: WebhookIcon },
   { href: "/settings/", label: "Settings", icon: SettingsIcon },
