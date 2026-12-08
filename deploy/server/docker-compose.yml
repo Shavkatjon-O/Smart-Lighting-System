@@ -1,0 +1,21 @@
+name: smart-lighting-system
+
+services:
+  lighting:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    image: smart-lighting-system:local
+    container_name: smart-lighting-system
+    network_mode: host
+    env_file: .env
+    environment:
+      SLS_ADMIN_PASSWORD: ${SLS_ADMIN_PASSWORD:?set SLS_ADMIN_PASSWORD in .env}
+      SLS_SECRET_KEY: ${SLS_SECRET_KEY:?set SLS_SECRET_KEY in .env}
+    volumes:
+      - lighting-data:/data
+    restart: unless-stopped
+
+volumes:
+  lighting-data:
+    name: smart-lighting-system-data
